@@ -283,6 +283,15 @@ label.btn{display:inline-block;border:1px solid var(--soft);border-radius:8px;pa
 .galr img{display:block;height:110px;width:auto;border-radius:8px}.galr figure>button{padding:0;min-height:0;background:none;border:0}
 .galr figure>button.x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:#000c;color:#fff;font-size:18px;line-height:1}
 @media(max-width:520px){header button{padding-left:8px!important;padding-right:8px!important;font-size:13px}#help,#getupd,#open{flex:none;white-space:nowrap}}
+#guideStart:focus{outline:none}
+#guideSteps{margin:0;padding-left:1.4em;overflow-wrap:anywhere}
+#guideSteps li+li{margin-top:10px}
+#guideSteps .row,#guideSteps p:not(:empty){margin-top:10px}
+#guideSteps button{white-space:normal}
+#dataStatus:empty{display:none}
+#dataStatus:not(:empty){padding:10px 12px;border-left:3px solid #77d6a2;background:var(--bg);border-radius:5px}
+#dataStatus.error:not(:empty){border-color:var(--hot)}
+@media(max-width:520px){#guideSteps .row>button{width:100%}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".45" stop-color="#e3b338"/><stop offset="1" stop-color="#94660f"/></linearGradient></defs>
 <symbol id="ic-belt" viewBox="0 0 72 30"><path d="M2 10q34-9 68 0l-1 11q-33 8-66 0z" fill="#17130c" stroke="#5d4210"/><path d="M8 10.4l8-1.4v13.4l-7.4-1.4zM64 10.4L56 9v13.4l7.4-1.4z" fill="url(#gld)" stroke="#6b4a0c" stroke-width=".7"/><path d="M36 1.500l7 3 8 1.500-1.500 9 1.500 9-8 1.500-7 3-7-3-8-1.500 1.500-9L21 6l8-1.500z" fill="url(#gld)" stroke="#6b4a0c" stroke-width=".9"/><circle cx="36" cy="15" r="7" fill="#20180a" stroke="#fff0b0" stroke-width=".8"/><path d="M36 9.800l1.600 3.300 3.600.5-2.600 2.500.6 3.600-3.200-1.700-3.200 1.700.6-3.600-2.600-2.500 3.600-.5z" fill="#ffe38a"/></symbol>
@@ -291,7 +300,7 @@ label.btn{display:inline-block;border:1px solid var(--soft);border-radius:8px;pa
 <symbol id="ic-a" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#1c6fd1" stroke="#fff" stroke-width="1.500"/><rect x="12.500" y="6" width="7" height="12" rx="3.500" fill="#fff"/><path d="M9 14.500a7 7 0 0014 0M16 21.500V26m-4 0h8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
 <symbol id="ic-m" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#17181c" stroke="#fff" stroke-width="1.500"/><path d="M8 8l8 5 8-5v17H8z" fill="#e8e9ee"/><path d="M14 11.500h4l-.8 3 2.300 7.500-3.500 3.500-3.500-3.500 2.300-7.500z" fill="#d91f35"/></symbol>
 <symbol id="ic-b" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#12623a" stroke="#fff" stroke-width="1.500"/><path d="M12.500 11.500V9a1 1 0 011-1h5a1 1 0 011 1v2.500" fill="none" stroke="#ffe38a" stroke-width="2"/><rect x="7" y="11.500" width="18" height="12" rx="1.500" fill="url(#gld)"/><path d="M7 17h18" stroke="#6b4a0c" stroke-width="1.200"/><rect x="14.500" y="15.500" width="3" height="3.500" fill="#6b4a0c"/></symbol></svg>
-<header><div class="wrap"><h1>Profile Editor</h1><div id="top"><input type="search" id="tq" placeholder="Search a wrestler" aria-label="Search a wrestler" autocomplete="off"><div id="tr" hidden></div></div><button id="getupd">Update</button><button id="help">Help</button><button id="open" class="go">Add wrestlers</button></div></header>
+<header><div class="wrap"><h1>Profile Editor</h1><button id="help">Help</button><div id="top"><input type="search" id="tq" placeholder="Search a wrestler" aria-label="Search a wrestler" autocomplete="off"><div id="tr" hidden></div></div><button id="getupd">Update</button><button id="open" class="go">Add wrestlers</button></div></header>
 <input id="file" type="file" multiple hidden aria-label="Profile files"><input id="dir" type="file" multiple webkitdirectory hidden aria-label="Profile folder"><input id="img" type="file" accept="image/*,.dds" hidden aria-label="Picture">
 <div class="wrap"><main id="home">
 <div id="lead"><div><h2 id="ttl">Profile Editor</h2><p id="intro">Fix levels, AI tendencies, names and music in your DISCOVERY profiles, then download them ready for the game.</p><p class="soft" id="count" style="margin-top:8px"></p><div class="row"><button id="every" class="go">Generate for everyone</button><button id="all">Select all</button></div></div><div id="bill" aria-label="Highest level here"></div></div>
@@ -869,7 +878,8 @@ function musFor(p){if(!MUS.t.length)return[];if(musMemo.has(p.name))return musMe
 const musAt=p=>{if(p._mu===undefined)p._mu=p.leaves.findIndex(l=>l.p.at(-1)==='entrance_music'&&l.p.at(-2)==='Motion');return p._mu},musNow=p=>{const i=musAt(p);return i<0?null:p.edits.get(i)??p.leaves[i].v};
 const noSong=v=>!v||v===65535,musT=i=>{const x=musBy.get(i);return x?x[1]+(x[2]?`, “${x[2]}”`:''):''},musMine=p=>{const v=musNow(p);return musFor(p).find(o=>o.i===v)};
 const musSay=p=>{const v=musNow(p);return v===null?'':noSong(v)?'no theme':musBy.has(v)?`${musT(v)} (${v})`:ownTheme(p,v)?`their own theme from the game (${v})`:`a game theme that isn’t in your list (${v})`};
-function musFeed(bytes){let o;try{o=JSON.parse(new TextDecoder().decode(bytes))}catch{return''}if(!Array.isArray(o?.music))return'';const t=o.music.filter(x=>Number.isSafeInteger(x?.index)&&typeof x.title==='string').map(x=>{const n=x.title.replace(/[\u200b-\u200f]/g,'').trim(),k=String(x.track||'').trim();return[x.index,n,/THEME\s*\d+|DISCOVERY THEME/i.test(k)||fold(k)===fold(n)?'':k,'background_dds'in x?1:0]}).filter(x=>x[1]&&!/^#|DISCOVERY THEME/.test(x[1]));if(!t.length)return'That music list has no named songs in it.';
+function musicRows(bytes){let o;try{o=JSON.parse(new TextDecoder().decode(bytes))}catch{return null}if(!Array.isArray(o?.music))return null;return o.music.filter(x=>Number.isSafeInteger(x?.index)&&typeof x.title==='string').map(x=>{const n=x.title.replace(/[\u200b-\u200f]/g,'').trim(),k=String(x.track||'').trim();return[x.index,n,/THEME\s*\d+|DISCOVERY THEME/i.test(k)||fold(k)===fold(n)?'':k,'background_dds'in x?1:0]}).filter(x=>x[1]&&!/^#|DISCOVERY THEME/.test(x[1]));}
+function musFeed(bytes){const t=musicRows(bytes);if(!t)return'';if(!t.length)return'That music list has no named songs in it.';
   MUS={t,at:Date.now()};musIndex();saveMus();return`Your music list is read: ${t.length} named songs.`}
 const saveMus=()=>(async()=>{const z=b64(await squeeze(new TextEncoder().encode(JSON.stringify(MUS)),'gzip'));await lib?.doc('_music').set({json:JSON.stringify({z})})})().catch(()=>say('The music list could not be saved to your library.'));
 // Whose song a file plays now: nobody's (no theme, a number the list doesn't have, or an empty slot), another wrestler's, or one that may well be on purpose.
@@ -983,8 +993,12 @@ const idKind=(name,b)=>/\.sdb$/i.test(name)?'sdb':/movesetdata.*\.jsfb$/i.test(n
 function idFeed(name,b){const k=idKind(name,b);if(k==='skip')return`${name} isn’t needed. I use CharProfileTable, CharMoveSetDataTable and the .sdb text file.`;try{if(k==='mov'){idRaw.mov=readMoves(b);if(!idRaw.tab&&IDS.t.some(x=>x[3])){for(const x of IDS.t){const q=idRaw.mov.get(x[0]);if(q&&x[3]){x[3][16]=q[0];x[3][17]=q[1]}}IDS.at=Date.now();idIndex();saveIds();return`Your roster is read: paybacks for ${idRaw.mov.size} people.`}return'Got the moveset table. Now add CharProfileTable.jsfb and its .sdb text file.'}if(k==='sdb')idRaw.sdb=readText(b);else if(k==='tab'){idRaw.tab=readTable(b);TAB={b,rows:idRaw.tab,name}}else return'This tool takes your CharProfileTable .jsfb and your .sdb text file.'}catch{return k==='mov'?`${name} is not a moveset table I can read.`:k==='tab'?`${name} is not a character table I can read. Choose CharProfileTable.jsfb.`:`${name} could not be read as an SDB text file.`}
   if(k==='tab'&&!idRaw.sdb&&IDS.t.length){const m=new Map(TAB.rows.map(x=>[x[0],x]));IDS.t=IDS.t.filter(x=>m.has(x[0])).map(x=>{const y=m.get(x[0]),inf=y[4];if(inf){const q=idRaw.mov?.get(x[0])||x[3]?.slice(16)||[null,null];inf[15]=x[3]?.[15]||[x[1],x[1],''];inf[16]=q[0];inf[17]=q[1]}return[x[0],x[1],y[2],inf]});IDS.at=Date.now();idIndex();saveIds();return`Your roster is read: ${IDS.t.length} people with their attributes and info. If you added anyone since, add the .sdb text file too, so I get the new names.`}
   if(!idRaw.tab)return'Got the text file. Now add CharProfileTable.jsfb.';if(!idRaw.sdb)return'Got the character table. Now add its .sdb text file, which holds the names.';
-  const mv=idRaw.mov,oldInfo=new Map(idInfo),t=idRaw.tab.map(([w,n,a,,inf])=>{if(inf){const q=mv?.get(w)||oldInfo.get(w)?.slice(16)||[null,null];inf[15]=inf[15].map((k,i)=>typeof k==='number'?idRaw.sdb(k,i===1):k);inf[16]=q[0];inf[17]=q[1]}return[w,idRaw.sdb(n),a,inf]}).filter(x=>x[1]&&!idBlank.test(x[1])).sort((x,y)=>x[0]-y[0]);idRaw={};if(!t.length)return'These two files don’t belong together: no ID found a name. Nothing changed.';
-  IDS={t,ok:Object.fromEntries(Object.entries(IDS.ok).filter(([,i])=>t.some(x=>x[0]===i))),at:Date.now()};idIndex();saveIds();return`${t.length} IDs with names read.${rowSay(mv)}`}
+  const {tab,sdb,mov:mv}=idRaw,t=namedRows(tab,sdb,mv);idRaw={};if(!t.length)return'These two files don’t belong together: no ID found a name. Nothing changed.';
+  applyIds(t);return`${t.length} IDs with names read.${rowSay(mv)}`}
+function namedRows(rows,sdb,mv){
+  return rows.map(([w,n,a,,inf])=>{if(inf){const q=mv?.get(w)||idInfo.get(w)?.slice(16)||[null,null];inf[15]=inf[15].map((k,i)=>typeof k==='number'?sdb(k,i===1):k);inf[16]=q[0];inf[17]=q[1]}return[w,sdb(n),a,inf]}).filter(x=>x[1]&&!idBlank.test(x[1])).sort((x,y)=>x[0]-y[0])
+}
+function applyIds(t){IDS={t,ok:Object.fromEntries(Object.entries(IDS.ok).filter(([,i])=>t.some(x=>x[0]===i))),at:Date.now()};idIndex();saveIds();}
 // One person's info in the table: female, height, weight, class, type, announcer, commentary, crowd call, animation set, prop, hit points, personality, crowd, AI, then names. Paybacks come from the moveset table.
 const idInfo=new Map(),idsIn=async j=>{const o=JSON.parse(j);return o.z?JSON.parse(new TextDecoder().decode(await squeeze(unb64(o.z),'gzip','un'))):o};
 function tableInfo(v,b,x,tab,to,at){const u=o=>v.getUint32(o,true),b1=(i,d=0)=>x(i)?b[x(i)]:d,u4=(i,d=0)=>x(i)?u(x(i)):d,list1=o=>{const a=to(o),n=u(a);return n<65?[...b.subarray(a+4,a+4+n)]:[]},in1=(i,k)=>{const q=x(i)&&tab(to(x(i)))(k);return q||0},hp=[1,2,3,4].map(k=>{const q=in1(33,k);return q?b[q]:25}),per=in1(35,0)?list1(in1(35,0)).slice(0,6):null,c1=in1(23,0),c2=in1(25,0);
@@ -1381,7 +1395,7 @@ async function localLib(){const d=await new Promise((ok,no)=>{const r=indexedDB.
 async function eachDoc(col,fn){if(lib?.local)return fn(await lib.all());if(!col.where)return fn((await col.get()).docs);let last='';for(;;){let q=col.orderBy('id');if(last)q=q.where('id','>',last);let s;for(let t=0;;t++)try{s=await q.limit(250).get();break}catch(e){if(t>3||!/unavailable|resource_exhausted/.test(e.code))throw e;await new Promise(r=>setTimeout(r,700*2**t))}
   const a=s.docs.filter(x=>x.data().id>last);if(!a.length)return;last=a.at(-1).data().id;await fn(a)}}
 // The line at the bottom: what changed in this version, or that Claude is working on the next one right now.
-const VER={at:'2026-12-23T19:36Z',t:'Moveset Mover preview and AI sequences',n:["Open Moves → Moveset Mover to preview, select and undo changes, or download a copy. Check flagged moves in DISCOVERY. The previous website order is the default.", "AI sequences have their own tab. Your plans and the file’s sequences stay separate.","The moveset button is now called Moveset Mover.", "Jurassic Express now gets Thoracic Express in a tag slot when you update their moves.", "Moveset Mover: open a wrestler, go to Moves, and choose a moveset file to copy its moves over.", "If a file has AI sequences in it, the AI sequences section now lists them. You can’t edit them yet.", "Under the red bars there is now a short list of what changed.", "The top 10 have a PWI badge in the corner of their card. No. 1 has gold writing, 2 to 5 are gold, 6 to 10 platinum.", "The PWI list waits for your library, so it stops saying people are missing while it loads. It has a See their profiles button.", "Teams shows current WWE, AEW, ROH and TNA teams only, one of each person.", "Tapping someone while your library is still loading now waits and opens them, instead of offering to add a second copy.", "The PWI box is bigger with white writing.", "Meltzer Driver and the other tag moves that were missing are in the tag list now. Pressing Moves puts a current team’s own move in their tag slot.", "AEW people with no call name get their Justin Roberts AEW pack number when you download. Anyone who already has one is left alone.", "The AEW banner is now your MJF art.", "New PWI 500 button under the company tabs: the whole list, with your wrestlers in it.", "Fixed: the side tab had pushed the banner sideways. AEW and ECW photos now show whole instead of zoomed.", "The PWI No. 1 gets a galaxy badge.", "PWI badge now covers all 500 men. Women show their top 10 for now.", "A PWI rank badge sits by Call name: platinum for top 5, then gold, silver and bronze down to 50.", "Daniel Garcia is in the Freeze move list, and more of the game’s taunts are now offered.", "Added 931 move names that were missing, including Casket Drop (Coffin Drop) 1 and 2.", "Darby Allin: Coffin Drop first, Scorpion Death Drop as fifth finisher and a signature (press Moves).", "Jackson Drake: the springboard Moonstomp now goes in when you press Moves.", "Long lists have a second \"Use the ticked ones\" at the top.", "Wrestler page is shorter on a computer, and the backgrounds are 4K.", "One Clark Connors card; the spare is in Clean up.", "Poison Mist stays only for people who really use it. Tap Paybacks to apply.", "Removed the second copies of M by Elegance, Heather by Elegance, Jada Stone and Dr Wagner Jr.", "On a computer the main buttons now sit in a tab on the left.", "Fixed: the last update had put the Ports Pack markers on the wrong moves. If you downloaded without the mod in the last few minutes, download again.", "Wrestlers with their own Fight Forever taunts have a button for them on the Moves tab. Tick several and press Moves to do them together. Needs the taunt pack in the game.", "Downloading a wrestler with Fight Forever taunts now warns you, and can give you the regular taunts instead.", "The 159 AEW Fight Forever taunts from your CAMMoveData are in the taunt lists. Search \"AEW FF\". They only work in a game that has the taunt pack.", "Kenta Kobashi and Nick Wayne now have their advanced entrances from Ringdex.", "Back to original overall: one tap on a wrestler puts their numbers back to what the file had.", "The ECW tab has your photo as its banner, and every banner is cleaner and sharper.", "Manager and referee pictures, a Stardom tab, and My game filters: Modded in or Came with the game.", "No move suggestions for people who came with the game. Moxley now gets the Death Rider and the Bulldog Choke.", "Downloads now fill in the wrestler ID from your DISCOVERY roster when the file has none, and set the victory movies to match the Titantron set.", "Fixed: the Attributes, Info, AI and Moves tabs on a wrestler’s page are back.", "Update to today: one tap on a wrestler asks Claude and changes the numbers, with Undo. From their career is now up front in Generate, and choosing an era asks Claude.", "Filters are grouped: companies, then WWE brands, then lists. The brand menu is sorted into groups.", "New tabs on the front: WWE (Raw, SmackDown, NXT and Evolve together), Champions, Inactive, Managers, Referees and Teams. Close is now at the top of every pop-up.", "Tapping a champion or a top-five picture opens their page.", "Nikki Blackheart and Adam Pearce are back. They are real wrestlers I had hidden.", "Current songs: if your music list has the song someone comes out to now, Use current song puts it in. Themes and GFX does everyone at once; title-only matches start unticked.", "Will Ospreay, Kam Hendrix, Misawa and Kawada have advanced entrances from Ringdex: Add to profile puts the entrance motions into the file, and your music and GFX stay.", "On a wrestler’s page: Compare puts two side by side, Other versions jumps between them, and a new row shows height, weight, social handle and call name number.", "Your new Ryohei Oiwa render is in.", "Necro Butcher, Human Tornado and others from the independent scene now show as Legend / Independent.", "A search box at the top takes you straight to any wrestler.", "Raw, SmackDown and NXT people now stand in front of your stage pictures, WWE legends in front of the Legends shield, and other legends on gold.", "Sharper pictures for Bobby Fish and Roderick Strong in the Undisputed Era. The bruised Cody Rhodes is gone.", "Moves gives every version of a signature move, such as all four of Bandido’s 21-Plex. Moves already in a file stay.", "Jackson Drake gets the Springboard Moonstomp when you press Moves. Check it in the game.", "Moves: there is a search box for the wrestler you want to copy. Type part of a name and press Copy their move set.", "The front page heading is Profile Editor now, and the small title in the top bar is gone.", "142 current WWE wrestlers now use their picture from wwe.com, sharp and cut out. Year versions keep their own picture, so nobody shares one.", "Themes: if your music list has a slot under somebody’s own name, they get it, even when they are not in your game. That gives EC3 and Fit Finlay their own.", "David Finlay gets the plain David Finlay slot, not the one that carries John Cena’s song.", "Cesaro is left alone and is no longer matched with Claudio.", "Also new since this morning: move sets, GFX matching, champions and icons, category banners, the drop box for your roster, and LaBron Kozone."]};let LIVE=null;
+const VER={at:'2026-12-23T20:09Z',t:'Help opens first and reads your DISCOVERY folder',n:["Choose discovery_data in Help to load names, IDs, paybacks and music. You can also choose the files individually.","Open Moves → Moveset Mover to preview, select and undo changes, or download a copy. Check flagged moves in DISCOVERY. The previous website order is the default.", "AI sequences have their own tab. Your plans and the file’s sequences stay separate.","The moveset button is now called Moveset Mover.", "Jurassic Express now gets Thoracic Express in a tag slot when you update their moves.", "Moveset Mover: open a wrestler, go to Moves, and choose a moveset file to copy its moves over.", "If a file has AI sequences in it, the AI sequences section now lists them. You can’t edit them yet.", "Under the red bars there is now a short list of what changed.", "The top 10 have a PWI badge in the corner of their card. No. 1 has gold writing, 2 to 5 are gold, 6 to 10 platinum.", "The PWI list waits for your library, so it stops saying people are missing while it loads. It has a See their profiles button.", "Teams shows current WWE, AEW, ROH and TNA teams only, one of each person.", "Tapping someone while your library is still loading now waits and opens them, instead of offering to add a second copy.", "The PWI box is bigger with white writing.", "Meltzer Driver and the other tag moves that were missing are in the tag list now. Pressing Moves puts a current team’s own move in their tag slot.", "AEW people with no call name get their Justin Roberts AEW pack number when you download. Anyone who already has one is left alone.", "The AEW banner is now your MJF art.", "New PWI 500 button under the company tabs: the whole list, with your wrestlers in it.", "Fixed: the side tab had pushed the banner sideways. AEW and ECW photos now show whole instead of zoomed.", "The PWI No. 1 gets a galaxy badge.", "PWI badge now covers all 500 men. Women show their top 10 for now.", "A PWI rank badge sits by Call name: platinum for top 5, then gold, silver and bronze down to 50.", "Daniel Garcia is in the Freeze move list, and more of the game’s taunts are now offered.", "Added 931 move names that were missing, including Casket Drop (Coffin Drop) 1 and 2.", "Darby Allin: Coffin Drop first, Scorpion Death Drop as fifth finisher and a signature (press Moves).", "Jackson Drake: the springboard Moonstomp now goes in when you press Moves.", "Long lists have a second \"Use the ticked ones\" at the top.", "Wrestler page is shorter on a computer, and the backgrounds are 4K.", "One Clark Connors card; the spare is in Clean up.", "Poison Mist stays only for people who really use it. Tap Paybacks to apply.", "Removed the second copies of M by Elegance, Heather by Elegance, Jada Stone and Dr Wagner Jr.", "On a computer the main buttons now sit in a tab on the left.", "Fixed: the last update had put the Ports Pack markers on the wrong moves. If you downloaded without the mod in the last few minutes, download again.", "Wrestlers with their own Fight Forever taunts have a button for them on the Moves tab. Tick several and press Moves to do them together. Needs the taunt pack in the game.", "Downloading a wrestler with Fight Forever taunts now warns you, and can give you the regular taunts instead.", "The 159 AEW Fight Forever taunts from your CAMMoveData are in the taunt lists. Search \"AEW FF\". They only work in a game that has the taunt pack.", "Kenta Kobashi and Nick Wayne now have their advanced entrances from Ringdex.", "Back to original overall: one tap on a wrestler puts their numbers back to what the file had.", "The ECW tab has your photo as its banner, and every banner is cleaner and sharper.", "Manager and referee pictures, a Stardom tab, and My game filters: Modded in or Came with the game.", "No move suggestions for people who came with the game. Moxley now gets the Death Rider and the Bulldog Choke.", "Downloads now fill in the wrestler ID from your DISCOVERY roster when the file has none, and set the victory movies to match the Titantron set.", "Fixed: the Attributes, Info, AI and Moves tabs on a wrestler’s page are back.", "Update to today: one tap on a wrestler asks Claude and changes the numbers, with Undo. From their career is now up front in Generate, and choosing an era asks Claude.", "Filters are grouped: companies, then WWE brands, then lists. The brand menu is sorted into groups.", "New tabs on the front: WWE (Raw, SmackDown, NXT and Evolve together), Champions, Inactive, Managers, Referees and Teams. Close is now at the top of every pop-up.", "Tapping a champion or a top-five picture opens their page.", "Nikki Blackheart and Adam Pearce are back. They are real wrestlers I had hidden.", "Current songs: if your music list has the song someone comes out to now, Use current song puts it in. Themes and GFX does everyone at once; title-only matches start unticked.", "Will Ospreay, Kam Hendrix, Misawa and Kawada have advanced entrances from Ringdex: Add to profile puts the entrance motions into the file, and your music and GFX stay.", "On a wrestler’s page: Compare puts two side by side, Other versions jumps between them, and a new row shows height, weight, social handle and call name number.", "Your new Ryohei Oiwa render is in.", "Necro Butcher, Human Tornado and others from the independent scene now show as Legend / Independent.", "A search box at the top takes you straight to any wrestler.", "Raw, SmackDown and NXT people now stand in front of your stage pictures, WWE legends in front of the Legends shield, and other legends on gold.", "Sharper pictures for Bobby Fish and Roderick Strong in the Undisputed Era. The bruised Cody Rhodes is gone.", "Moves gives every version of a signature move, such as all four of Bandido’s 21-Plex. Moves already in a file stay.", "Jackson Drake gets the Springboard Moonstomp when you press Moves. Check it in the game.", "Moves: there is a search box for the wrestler you want to copy. Type part of a name and press Copy their move set.", "The front page heading is Profile Editor now, and the small title in the top bar is gone.", "142 current WWE wrestlers now use their picture from wwe.com, sharp and cut out. Year versions keep their own picture, so nobody shares one.", "Themes: if your music list has a slot under somebody’s own name, they get it, even when they are not in your game. That gives EC3 and Fit Finlay their own.", "David Finlay gets the plain David Finlay slot, not the one that carries John Cena’s song.", "Cesaro is left alone and is no longer matched with Claudio.", "Also new since this morning: move sets, GFX matching, champions and icons, category banners, the drop box for your roster, and LaBron Kozone."]};let LIVE=null;
 const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
 function upd(){const e=$('upd'),on=LIVE?.on&&Date.now()-new Date(LIVE.at)<4*36e5;e.hidden=false;e.classList.toggle('on',!!on);e.classList.toggle('one',!on);e.textContent=on?`Claude is updating this page now: ${LIVE.text}. It may refresh, so save your edits.`:`Updated ${when(VER.at)}. ${VER.t}`}
 upd();setInterval(upd,60000);
@@ -1920,9 +1934,99 @@ function mass(what,fn){const rows=[];let skip=0;for(const p of picked())as(p,()=
   if(rows.length)batch=rows;home();$('bundo').disabled=!rows.length&&!batch;$('terr').textContent=`${what}: ${rows.length} changed${skip?`, ${skip} left as they were`:''}.`}
 $('brandpick').onchange=()=>{const b=$('brandpick').value;if(!b)return;cur.brand=b===autoBrand(cur)?'':b;cur.dirty=true;draw();auto();say(`${cur.name} is now under ${b}.`)};
 $('mvb').onclick=()=>mvUi(picked());
-const guide=()=>`<h2>Start here: step by step</h2><ol>
-<li><b>Do this first.</b> On a computer, give it your whole DISCOVERY data folder and it picks out what it needs.<br><button type="button" data-folder="1">Choose DISCOVERY data folder</button><br>Your browser may call this an upload, but the files stay on your device. You can also drag in <b>ENG.sdb</b>, <b>CharProfileTable.jsfb</b> and <b>CharMoveSetDataTable.jsfb</b>.</li>
-<li><b>If you like:</b> add your <b>MusicList.json</b> the same way, so themes can be matched by name.</li>
+// Read only DISCOVERY lookup files. Validate the set before replacing any saved data.
+const dataNames={sdb:'ENG.sdb',tab:'CharProfileTable.jsfb',mov:'CharMoveSetDataTable.jsfb',music:'MusicList.json'};
+const dataKey=f=>Object.keys(dataNames).find(k=>dataNames[k].toLowerCase()===f.name.toLowerCase());
+let libraryLoaded;
+const libraryReady=new Promise(resolve=>{libraryLoaded=resolve});
+async function readDiscovery(files){
+  const read=async(k,parse)=>{
+    try{
+      const bytes=new Uint8Array(await files[k].arrayBuffer()),value=parse(bytes);
+      if(k==='music'&&!value?.length)throw Error();
+      return {bytes,value};
+    }catch{throw Error('Couldn’t read '+dataNames[k]+'. Choose a fresh copy from DISCOVERY.')}
+  };
+  const {bytes:b,value:rows}=await read('tab',readTable);
+  const sdb=(await read('sdb',readText)).value;
+  const mov=files.mov?(await read('mov',readMoves)).value:null;
+  const music=files.music?(await read('music',musicRows)).value:null;
+  const t=namedRows(rows,sdb,mov);
+  if(!t.length)throw Error('No names matched. Choose ENG.sdb and CharProfileTable.jsfb from the same DISCOVERY folder.');
+  return {table:{b,rows,name:files.tab.name},t,mov,music};
+}
+function bindDiscovery(){
+  const dir=$('dataDir'),pick=$('dataPick'),folder=$('dataFolder'),individual=$('dataFiles');
+  const status=$('dataStatus'),next=$('dataNext'),dlg=$('dlg');
+  const note=(message,error=false)=>{status.textContent=message;status.classList.toggle('error',error)};
+  const active=()=>dlg.open&&$('dataStatus')===status;
+  let pending={},complete=false;
+  const choose=async(files,whole)=>{
+    if(!active())return;
+    if(!files.length)return note('No files selected. Choose the discovery_data folder or use individual files.',true);
+    if(busy)return note('Wait for the previous import to finish.',true);
+    next.hidden=true;
+    const found={};
+    if(whole){pending={};complete=false}
+    for(const f of files){
+      const k=dataKey(f);
+      if(!k)continue;
+      if(found[k])return note('Found multiple copies of '+dataNames[k]+'. Choose one discovery_data folder or select the files individually.',true);
+      found[k]=f;
+    }
+    if(!Object.keys(found).length)return note('No DISCOVERY files found. Choose discovery_data, the folder containing Roster and Sdb.',true);
+    // More optional files can extend this set. Start a new set for another roster.
+    if(complete&&(found.sdb||found.tab)){pending={};complete=false}
+    Object.assign(pending,found);
+    const missing=['tab','sdb'].filter(k=>!pending[k]);
+    if(missing.length)return note('Found '+Object.keys(pending).map(k=>dataNames[k]).join(', ')+'. Still need '+missing.map(k=>dataNames[k]).join(' and ')+'. Choose more files or select the full discovery_data folder.',true);
+    busy=folder.disabled=individual.disabled=true;
+    note(LIBDONE?'Reading DISCOVERY files…':'Waiting for your saved library…');
+    let result,timer;
+    try{
+      if(!LIBDONE)await Promise.race([libraryReady,new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(Error('Your library is still opening. Please try again in a moment.')),15000);
+      })]);
+      if(!active())return;
+      note('Reading DISCOVERY files…');
+      result=await readDiscovery(pending);
+    }catch(e){return note((e.message||'Couldn’t read those files.')+' Nothing changed.',true)}
+    finally{clearTimeout(timer);busy=folder.disabled=individual.disabled=false}
+    if(!active())return;
+    const {table,t,mov,music}=result;
+    complete=true;TAB=table;idRaw={};applyIds(t);
+    if(music){MUS={t:music,at:Date.now()};musIndex();saveMus()}
+    const message='Loaded '+t.length.toLocaleString()+' wrestler IDs and names. '+
+      (mov?'Paybacks included.':'Add CharMoveSetDataTable.jsfb for paybacks.')+
+      (music?' Loaded '+music.length.toLocaleString()+' songs.':'');
+    note(message);next.hidden=false;say(message);draw();
+  };
+  // Keep the native file inputs inside the active dialog and open them on the click itself.
+  if(!('webkitdirectory' in dir)){
+    folder.hidden=true;
+    note('This browser can select individual files. Choose the files below, one folder at a time.');
+  }
+  folder.onclick=()=>dir.click();
+  individual.onclick=()=>pick.click();
+  for(const input of [dir,pick]){
+    input.onchange=()=>{const files=Array.from(input.files);input.value='';return choose(files,input===dir)};
+    input.oncancel=()=>note('Selection canceled. Your data is unchanged.');
+  }
+  status.importData=choose;
+  $('dataReview').onclick=()=>idsUi(status.textContent);
+  $('dataContinue').onclick=()=>dlg.close();
+  dlg.addEventListener('close',()=>{pending={}}, {once:true});
+}
+function hasPreviousRoster(){try{return localStorage.getItem('libprev')!==null}catch{return false}}
+const guide=()=>`<h2 id="guideStart" tabindex="-1">Start here: step by step</h2><ol id="guideSteps">
+<li><b>Connect DISCOVERY.</b> Choose <b>discovery_data</b>, the folder that contains <b>Roster</b> and <b>Sdb</b>. If your browser says “Upload,” your files still stay on this device.
+<div class="row"><button type="button" class="go" id="dataFolder" data-folder="1">Choose DISCOVERY data folder</button><button type="button" id="dataFiles">Choose individual files</button></div>
+<input id="dataDir" type="file" webkitdirectory multiple hidden aria-label="DISCOVERY data folder">
+<input id="dataPick" type="file" multiple accept=".sdb,.jsfb,.json" hidden aria-label="DISCOVERY data files">
+<p id="dataStatus" role="status" aria-live="polite"></p>
+<div class="row" id="dataNext" hidden><button type="button" id="dataContinue" class="go">Continue to editor</button><button type="button" id="dataReview">Review game IDs</button></div>
+<p class="soft">You can also choose or drop <b>Roster/CharProfileTable.jsfb</b> and <b>Sdb/ENG.sdb</b> one at a time. Include <b>Roster/CharMoveSetDataTable.jsfb</b> for paybacks.</p></li>
+<li><b>Music is optional.</b> The folder picker reads <b>Audio/MusicList.json</b> when available. You can add it separately to match themes by name.</li>
 <li><b>Open a wrestler</b> by tapping their card. The search box at the top finds anyone.</li>
 <li><b>Change attributes.</b> Set a level, or tap a bar to change one number. Red is what you added, and the changes are listed under the bars.</li>
 <li><b>Gallery.</b> On a wrestler’s page, add your own pictures, tap one to make it the background, and see where they have wrestled.</li>
@@ -1933,9 +2037,7 @@ const guide=()=>`<h2>Start here: step by step</h2><ol>
 <p><b>Make it an app:</b> in Chrome or Edge, choose <b>Install</b> from the address bar or menu. On an iPhone, use Share, then <b>Add to Home Screen</b>.</p>
 <p><b>Need help?</b> Message <b>mykelovve</b> on Discord.</p>
 <p><b>Using another computer or your phone?</b> Each device keeps its own work. Further down, save a library backup, send that file to the other device, and load it there with <b>Add wrestlers</b>. Gallery pictures do not move with it.</p>
-<div class="row"><button type="button" data-fresh="1">Start fresh</button>${localStorage.getItem('libprev')!==null?'<button type="button" data-back="1">Bring back my last roster</button>':''}</div><p class="soft">Gives you an empty roster, for example to add your whole list instead of one wrestler. Nothing is deleted.</p>`;
-// Help comes up first, every time the editor is opened.
-setTimeout(()=>{if(!$('dlg').open)$('help').click()},200);
+<div class="row"><button type="button" data-fresh="1">Start fresh</button>${hasPreviousRoster()?'<button type="button" data-back="1">Bring back my last roster</button>':''}</div><p class="soft">Gives you an empty roster, for example to add your whole list instead of one wrestler. Nothing is deleted.</p>`;
 // A small picture gallery for each wrestler, kept in this browser only.
 let galDb;const galStore=mode=>(galDb||=new Promise((ok,no)=>{const q=indexedDB.open('gallery',1);q.onupgradeneeded=()=>q.result.createObjectStore('g');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})).then(d=>d.transaction('g',mode).objectStore('g'));
 const galReq=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}),galKey=()=>String(cur.name).toUpperCase().trim();
@@ -1961,9 +2063,19 @@ document.addEventListener('click',async e=>{const t=e.target.closest?.('[data-fr
   try{const open=n=>new Promise((ok,no)=>{const q=indexedDB.open('tuner'+n,1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}),next=String(Date.now()),a=await open(now),b=await open(next);
     for(const k of['_pics','_ids','_music','_gfx']){const v=await galReq(a.transaction('d').objectStore('d').get(k));if(v!==undefined)await galReq(b.transaction('d','readwrite').objectStore('d').put(v,k))}
     a.close();b.close();localStorage.setItem('libprev',now);localStorage.setItem('libn',next);localStorage.removeItem('guide');location.reload()}catch{alert('This browser would not start a new roster. Nothing was changed.')}});
-$('help').onclick=()=>dialog(`${guide()}<h2>Import a profile with DISCOVERY</h2>${IMPORT}<h2>Copy a Tribute moveset</h2><p>Open a wrestler, choose Moves → Moveset Mover, then select a moveset. Check the proposed changes and apply them together, or download a separate copy. AI sequences can be viewed on their own tab when present.</p><h2>Move or back up your library</h2><p>One file with every wrestler, your edits and your renders. Open it in the offline copy, or here, with Add wrestlers.</p><div class="row"><button data-act="backup">Download a backup</button>${closeB}</div>`);
+$('help').onclick=()=>{
+  dialog(`${guide()}<h2>Import a profile with DISCOVERY</h2>${IMPORT}<h2>Copy a Tribute moveset</h2><p>Open a wrestler, choose Moves → Moveset Mover, then select a moveset. Check the proposed changes and apply them together, or download a separate copy. AI sequences can be viewed on their own tab when present.</p><h2>Move or back up your library</h2><p>One file with every wrestler, your edits and your renders. Open it in the offline copy, or here, with Add wrestlers.</p><div class="row"><button data-act="backup">Download a backup</button>${closeB}</div>`);
+  bindDiscovery();
+  $('guideStart').focus({preventScroll:true});$('dlg').scrollTop=0;
+};
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
-addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');if($('dlg').open&&$('trfile'))return $('trfile').tributeDrop(e.dataTransfer.files);if($('dlg').open&&$('paste')&&e.dataTransfer.files[0])return usePic(e.dataTransfer.files[0]);rosBack=$('dlg').open&&!!$('rosf');$('dlg').close();dropped(e.dataTransfer).then(f=>openFiles(f,f.folder))});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');if($('dlg').open&&$('trfile'))return $('trfile').tributeDrop(e.dataTransfer.files);if($('dlg').open&&$('paste')&&e.dataTransfer.files[0])return usePic(e.dataTransfer.files[0]);
+  const setup=$('dlg').open&&$('dataStatus'),toRos=$('dlg').open&&!!$('rosf');
+  dropped(e.dataTransfer).then(files=>{
+    if(setup&&files.some(dataKey)&&(files.folder||files.every(dataKey)&&!files.every(f=>dataKey(f)==='music')))return setup.importData(files,files.folder);
+    rosBack=toRos;$('dlg').close();return openFiles(files,files.folder);
+  }).catch(()=>say('Couldn’t read that drop. Try choosing the files instead.'));
+});
 $('newadd').onclick=()=>newUi([...selNew]);
 $('cards').addEventListener('change',e=>{if(e.target.dataset.suball){e.stopImmediatePropagation();const d=e.target.closest('details'),on=e.target.checked;for(const x of d.querySelectorAll('[data-nk]')){x.checked=on;on?selNew.add(x.dataset.nk):selNew.delete(x.dataset.nk);x.closest('.card').classList.toggle('on',on)}return subDraw()}const n=e.target.dataset.nk;if(!n)return;setTimeout(subDraw);e.stopImmediatePropagation();e.target.checked?selNew.add(n):selNew.delete(n);e.target.closest('.card').classList.toggle('on',e.target.checked);$('newadd').disabled=!selNew.size;$('newadd').textContent=selNew.size?`Add ${selNew.size} to my files`:'Add to my files'},true);
 $('aside').addEventListener('click',e=>{const w=e.target.closest('[data-new]');if(w)newOne(w.dataset.new)});
@@ -2065,8 +2177,10 @@ addEventListener('claude:export',e=>{if(page==='home')e.detail.setRows('#cards',
 const start=async d=>{const wide=matchMedia('(min-width:980px)'),fit=()=>{if(wide.matches)$('more').open=true};fit();wide.onchange=fit;$('target').value=82;try{useOrder(localStorage.getItem('tuner-order'))}catch{}
   if(d?.list)try{for(const x of d.list)list.push(await unpack(x));cur=list[d.at]||list[0];tab=d.tab;style=d.style;$('target').value=d.target;sel=new Set(d.sel);page=d.page||'home'}catch{list=[]}
   if(!list.length){cur=await sample();list=[cur];level(82,'own');cur.dirty=false}
-  tuneUi();go(page);connect().finally(()=>{LIBDONE=true});};
+  tuneUi();go(page);connect().finally(()=>{LIBDONE=true;libraryLoaded()});};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({list:list.map(p=>({...pack(p),dirty:p.dirty,sample:p.sample,saved:p.saved})),at:list.indexOf(cur),tab,style,page,sel:[...sel],target:$('target').value}));
+// Show the first step immediately, before the library starts loading.
+$('help').onclick();
 hot?.ready?hot.ready(start):start(hot?.data);
 (()=>{const d=document.getElementById('dbody');new MutationObserver(()=>{if(d.querySelector('.topgo'))return;const o=[...d.querySelectorAll('button')].find(b=>/ticked/i.test(b.textContent)),h=d.querySelector('h2');if(!o||!h||o.offsetTop-h.offsetTop<320)return;
 const row=document.createElement('div'),c=document.createElement('button');row.className='row topgo';c.type='button';c.className=o.className;const sync=()=>{c.textContent=o.textContent;c.disabled=o.disabled;c.hidden=o.hidden};c.onclick=e=>{e.stopPropagation();o.click()};sync();new MutationObserver(sync).observe(o,{childList:true,characterData:true,subtree:true,attributes:true});row.append(c);h.after(row)}).observe(d,{childList:true,subtree:true})})();
