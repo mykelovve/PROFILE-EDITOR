@@ -1912,7 +1912,18 @@ function mass(what,fn){const rows=[];let skip=0;for(const p of picked())as(p,()=
   if(rows.length)batch=rows;home();$('bundo').disabled=!rows.length&&!batch;$('terr').textContent=`${what}: ${rows.length} changed${skip?`, ${skip} left as they were`:''}.`}
 $('brandpick').onchange=()=>{const b=$('brandpick').value;if(!b)return;cur.brand=b===autoBrand(cur)?'':b;cur.dirty=true;draw();auto();say(`${cur.name} is now under ${b}.`)};
 $('mvb').onclick=()=>mvUi(picked());
-$('help').onclick=()=>dialog(`<h2>Import a profile with DISCOVERY</h2>${IMPORT}<h2>Copy a Tribute moveset</h2><p>Open a wrestler, choose Moves → Moveset Mover, then select a moveset. Check the proposed changes and apply them together, or download a separate copy. AI sequences can be viewed on their own tab when present.</p><h2>Move or back up your library</h2><p>One file with every wrestler, your edits and your renders. Open it in the offline copy, or here, with Add wrestlers.</p><div class="row"><button data-act="backup">Download a backup</button>${closeB}</div>`);
+const GUIDE=`<h2>Start here: step by step</h2><ol>
+<li><b>Do this first.</b> In your DISCOVERY data, find <b>ENG.sdb</b>, <b>CharProfileTable.jsfb</b> and <b>CharMoveSetDataTable.jsfb</b>. Drag all three onto this page, or press <b>Add wrestlers</b> and choose them. This reads your roster.</li>
+<li><b>If you like:</b> add your <b>MusicList.json</b> the same way, so themes can be matched by name.</li>
+<li><b>Open a wrestler</b> by tapping their card. The search box at the top finds anyone.</li>
+<li><b>Change attributes.</b> Set a level, or tap a bar to change one number. Red is what you added, and the changes are listed under the bars.</li>
+<li><b>Change moves.</b> Open <b>Moves</b>. <b>Moveset Mover</b> copies a moveset file onto the wrestler you have open.</li>
+<li><b>Fix a mistake</b> with <b>Undo</b>, <b>Redo</b> or <b>Reset</b>.</li>
+<li><b>Save</b> keeps your work in this browser. <b>Download</b> gives you the file to import with DISCOVERY.</li>
+<li><b>Many at once:</b> tick wrestlers on the roster, then use Edit together, Generate, Moves, Paybacks, Save or Download.</li></ol>
+<p><b>Need help?</b> Message <b>mykelovve</b> on Discord.</p>`;
+(async()=>{for(let t=0;t<16;t++){await new Promise(r=>setTimeout(r,500));if(list.some(p=>!p.sample))return}try{if(!localStorage.getItem('guide')&&!$('dlg').open){localStorage.setItem('guide','1');$('help').click()}}catch{}})();
+$('help').onclick=()=>dialog(`${GUIDE}<h2>Import a profile with DISCOVERY</h2>${IMPORT}<h2>Copy a Tribute moveset</h2><p>Open a wrestler, choose Moves → Moveset Mover, then select a moveset. Check the proposed changes and apply them together, or download a separate copy. AI sequences can be viewed on their own tab when present.</p><h2>Move or back up your library</h2><p>One file with every wrestler, your edits and your renders. Open it in the offline copy, or here, with Add wrestlers.</p><div class="row"><button data-act="backup">Download a backup</button>${closeB}</div>`);
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');if($('dlg').open&&$('trfile'))return $('trfile').tributeDrop(e.dataTransfer.files);if($('dlg').open&&$('paste')&&e.dataTransfer.files[0])return usePic(e.dataTransfer.files[0]);rosBack=$('dlg').open&&!!$('rosf');$('dlg').close();dropped(e.dataTransfer).then(f=>openFiles(f,f.folder))});
 $('newadd').onclick=()=>newUi([...selNew]);
