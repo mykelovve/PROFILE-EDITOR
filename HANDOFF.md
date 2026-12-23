@@ -8,6 +8,13 @@ Rules to keep when changing it:
 - If a file cannot be read, say so and change nothing.
 - Never guess field names or make up official ratings.
 
-Latest: "Moveset Mover" (on a wrestler, under Moves) copies the moves in a moveset file into the profile. The slot map is TMAP in index.html; the grapple order still needs checking in DISCOVERY. AI sequences are shown when a file has them, but profiles from DISCOVERY have no field for them.
+## Moveset Mover
+
+Open a wrestler, choose Moves, then Choose moveset JSON. Preview changes by group or individual move. Apply creates one Undo step. Download a copy carries current edits plus selected moves and skips automatic fixes. Both paths use the existing build and readback checks.
+
+- The original website map is `TMAP` in `index.html`. `TMAP_EXTRA` adds fields from the standalone build. `TMAP_ALT` contains its alternate slot order. Keep both layouts available under "Slot order and empty slots".
+- Grapple order still needs checking in DISCOVERY. Other differences cover Royal Rumble, corner, rope and apron slots. Flagged changes start unchecked. Clearing blank signatures and finishers requires opting in. Unknown move IDs are skipped.
+- AI sequences have a separate tab. Only show sequences present in the file. Plans stay in the browser library. Moveset Mover leaves AI data, combos and weight detection untouched.
+- Keep existing browser storage and backup compatibility. The tag team update for Jurassic Express (Thoracic Express) remains in the normal move generator.
 
 Work on the `website` branch and pull before changing anything.
