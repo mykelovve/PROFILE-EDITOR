@@ -292,6 +292,9 @@ label.btn{display:inline-block;border:1px solid var(--soft);border-radius:8px;pa
 #dataStatus:not(:empty){padding:10px 12px;border-left:3px solid #77d6a2;background:var(--bg);border-radius:5px}
 #dataStatus.error:not(:empty){border-color:var(--hot)}
 @media(max-width:520px){#guideSteps .row>button{width:100%}}
+.packs{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:8px 14px 12px}
+.packs legend{font-weight:700;padding:0 5px}.packs label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.packs input{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--red)}.packs p{flex-basis:100%;margin:0!important}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".45" stop-color="#e3b338"/><stop offset="1" stop-color="#94660f"/></linearGradient></defs>
 <symbol id="ic-belt" viewBox="0 0 72 30"><path d="M2 10q34-9 68 0l-1 11q-33 8-66 0z" fill="#17130c" stroke="#5d4210"/><path d="M8 10.4l8-1.4v13.4l-7.4-1.4zM64 10.4L56 9v13.4l7.4-1.4z" fill="url(#gld)" stroke="#6b4a0c" stroke-width=".7"/><path d="M36 1.500l7 3 8 1.500-1.500 9 1.500 9-8 1.500-7 3-7-3-8-1.500 1.500-9L21 6l8-1.500z" fill="url(#gld)" stroke="#6b4a0c" stroke-width=".9"/><circle cx="36" cy="15" r="7" fill="#20180a" stroke="#fff0b0" stroke-width=".8"/><path d="M36 9.800l1.600 3.300 3.600.5-2.600 2.500.6 3.600-3.200-1.700-3.200 1.700.6-3.600-2.600-2.500 3.600-.5z" fill="#ffe38a"/></symbol>
@@ -524,7 +527,7 @@ function wrongBody(p,h,lb,cm,[rh,rw]){const dh=rh?Math.abs(cm-rh):0,dw=rw?Math.a
   return h===196&&lb===265?dh>5||dw>9:!real?bmi(rh,rw)>=15:sameBody(h,lb)>1&&(dh>13||rw>0&&Math.max(lb,rw)/Math.min(lb,rw)>1.35)}
 const VPAIR=['titantron','banner','stage_ramp','apron_ringpost','barricade'],motAt=(p,k)=>p.leaves.findIndex(l=>l.p.at(-1)===k&&l.p.at(-2)==='Motion');
 function lastPlan(p){const out=[],now=i=>p.edits.has(i)?p.edits.get(i):p.leaves[i].v,add=(k,i,v,why)=>{if(i>=0&&now(i)!==v&&!p.no.includes(k))out.push({k,i,v,was:now(i),why,off:false,last:true})};
-  const w=infoAt(p,'wrestler_id'),g=yearOf(p.name)&&!IDS.ok[nk(p.name)]?[]:gidOf(p);
+  const w=infoAt(p,'wrestler_id'),g=!rosterCard(p)&&yearOf(p.name)&&!IDS.ok[nk(p.name)]?[]:gidOf(p);
   if(w>=0&&!now(w)&&g.length===1&&g[0]>0){add('wrestler_id',w,g[0],'The file had no ID. This is theirs in your roster');const w2=infoAt(p,'wrestler_id_2');if(w2>=0&&!now(w2))add('wrestler_id_2',w2,g[0],'The same ID')}
   for(const k of VPAIR){const a=motAt(p,'movie_'+k),b=motAt(p,'movie_victory_'+k);if(a>=0&&b>=0&&now(a)>0&&!p.edits.has(b))add('movie_victory_'+k,b,now(a),'Same as their Titantron set')}
   return out}
@@ -743,7 +746,7 @@ const staffOnly=p=>REFS.has(whoK(p))||MGRONLY.has(whoK(p)),WWEALL=b=>/(^| \/ )(R
 const OFFICIAL26="Abyss|Adam Pearce|Adam Pearce '12|Afa|AJ Lee|AJ Lee '15|AJ Styles|AJ Styles '16|AJ Styles (Retro)|AJ Styles Masked|Akira Tozawa|Alba Fyre|Aleister Black|Alex Shelley|Alexa Bliss|Alexa Bliss '25|Alexa Bliss WM42|Alundra Blayze|Alundra Blayze '94|Andre Chase|Andre The Giant|Angel|Angelo Dawkins|Apollo Crews|Armando Estrada|Asuka|Austin Theory|Ava|Ax|Axiom|B-Fab|Bam Bam Bigelow|Barron Blade|Batista|Batista '02|Bayley|Bayley '20|Becky Lynch|Becky Lynch '17|Becky Lynch '18|Becky Lynch \"Lilith\"|Berto|Bianca Belair|Bianca Belair '17|Bianca Belair (Cammy)|Bianca Belair WM41|Big E|Billy Gunn|Blake Monroe|Bobby \"The Brain\" Heenan|Bobby Newton|Boogeyman|Booker T|Booker T '01|Bray Wyatt|Bray Wyatt '20 (nWo)|Bray Wyatt '23|Bray Wyatt The Fiend|Bray Wyatt The Fiend '23|Bray Wyatt The Fiend (Burned)|Bret Hart|Brian Pillman|Brie Bella|British Bulldog|Brock Lesnar|Brock Lesnar '01|Brock Lesnar '03|Brock Lesnar '13|Bron Breakker|Bronson Reed|Bronze Breakker|Brooks Jensen|Brother Love|Brutus Creed|Bubba Ray Dudley|Bull Nakano|Buzz|Cactus Jack|Candice LeRae|Captain Lou Albano|Carly Prime|Carmelo Hayes|Carmelo Hayes '22|Cathy Kelley|Chad Gable|Chad Gable '16|Channing \"Stacks\" Lorenzo|Charlie Dempsey|Charlotte Flair|Charlotte Flair '17|Charlotte Flair '19|Chase|Chelsea Green|Chosen|Chris Sabin|Chyna|Chyna '97|CM Hart|CM Punk|CM Punk '08 Armageddon|CM Punk '08 SummerSlam|CM Punk '11|CM Punk '13|CM Punk '13 Elimination Chamber|CM Punk '13 SummerSlam|CM Punk \"Ripper\"|CM Punk Retro|CM Punk WM29|Cody Rhodes|Cody Rhodes '22|Cody Rhodes WM41|Cole Quinn|Crush|Cruz Del Toro|D-Von Dudley|D'Lo Brown|Dahlia Hex|Damian Priest|Danhausen|DDP|DDP '98|Delilah Hex|Dexter Lumis|Dexter Lumis '23|Diesel|Doink The Clown|Dominik Mysterio|Dominik Mysterio '23 Masked|Dominik Mysterio (Ken)|Dragon Lee|Drew McIntyre|Drew McIntyre '10|Dude Love|Dusty Rhodes|Dusty Rhodes '89|Earthquake|Eddie Guerrero|Eddie Guerrero '05|Eddie Guerrero '97|El Grande Americano|El Grande Americano Original|El Hijo del Vikingo|El Mago Jr|El Ordinario|Elite Bray Wyatt|Elite CM Punk|Elite Goldberg|Elite Hulk Hogan|Elite Jacob Fatu|Elite Jade Cargill|Elite Jey Uso|Elite Jimmy Uso|Elite John Cena|Elite Liv Morgan|Elite Rhea Ripley|Elite Roman Reigns|Elite Roman Reigns '13|Elite Seth Rollins|Elite The Rock|Elite Trish Stratus|Elite Undertaker|Elton Prince|Eric Bischoff|Erick Rowan|Erik|Ethan Page|Eve Torres|Faarooq|Fallon Henley|Finn B\u00e1lor|Finn B\u00e1lor Demon|Flammer|Gabriel Slade|Geneva Rose|Giulia|Goldberg|Grayson Waller|Gunther|Hank Walker|Headbanger Mosh|Headbanger Thrasher|Hector Flores|Hector Flores (Wyatt Sicks)|Hollywood Hogan|Honky Tonk Man|Hulk Hogan|Hulk Hogan '02|Hunter Hearst Helmsley|Ichiban Hulk Hogan|Ilja Dragunov|Io Shirai|Islander Haku|Islander Tama|Ivar|Ivy Nile|IYO SKY|Izzi Dame|Jacob Fatu|Jacob Fatu '26|Jacy Jayne|Jade Cargill|Jaida Parker|Jalen Brunson|Jamal|Jazmyn Nyx|JBL|JC Mateo|JD McDonagh|Je'Von Evans|Jean-Paul Levesque|Jeff Hardy|Jeff Hardy '00|Jelly Roll|Jesse Ventura|Jey Uso|Jey Uso '10|Jey Uso '17|Jey Uso WM41|Jim \"The Anvil\" Neidhart|Jimmy Hart|Jimmy Uso|Jimmy Uso '10|Jimmy Uso '17|Joaquin Wilde|Joe Gacy|Joe Gacy '23|Joe Hendry|John Cena|John Cena '03|John Cena '07|John Cena '12|John Cena '13|John Cena '15|John Cena '20 (nWo)|John Cena '25|John Cena WM41|Johnny Gargano|Jordynne Grace|Josh Briggs|Josie Jane|Juggernaut Grace|Julius Creed|Junkyard Dog|Justine|Justine '99|Kairi Sane|Kane|Kane '01|Kane '03|Kane '08|Kane '98|Karmen Petrovic|Kelani Jordan|Kelani Jordan '23|Kelly Kelly|Ken Shamrock|Kevin Nash|Kevin Owens|Kiana James|King Booker|Kit Wilson|Kofi Kingston|Kofi Kingston '17|Kurt Angle|Kurt Angle '00|Kurt Angle '19|La Cangrejita Loca|LA Knight|La Parka|Lady Shani|Lash Legend|Lex Luger|Lexis King|Lilly|Lita|Lita '00|Liv Morgan|Liv Morgan '24|Liv Morgan WM42|LJ|Logan Paul|Lola Vice|Ludwig Kaiser|Lyra Valkyria|Lyra Valkyria '24|Macho Man Randy Savage|Macho Man Randy Savage '98|Main Event R-Truth|Manifestation|Mankind|Mark Henry|Marshall Thompson|Marshall Thompson (Anarchy)|Maryse|Matt Cardona|Matt Hardy|Matt Hardy '00|Maxxine Dupri|Meilee \"Fanny\" Fan|Michelle McCool|Michin|Mick Foley|Miss Elizabeth|Molly Holly|Montez Ford|Moreno|Moreno (Wyatt Sicks)|Mr. Fuji|Mr. Iguana|Mr. Perfect|Mr. Wonderful Paul Orndorff|Myles Borne|MyRISE 2K22 Female Player|MyRISE 2K22 Male Player|Naomi|Naomi '20|Natalya|Nathan Frazer|New Jack|Nia Jax|Nick Aldis|Nick Aldis '23|Nikki Bella|Nikki Cross|Nikki Cross '23|Nikkita Lyons|Noam Dar|Oba Femi|Octagon Jr|Odette Beaumont|Odyssey Rift|Omos|Otis|Pagano|Paragon Jay Pierce|Pat McAfee|Paul Bearer|Paul Heyman|Penta|Penta WM41|Pete Dunne|Piper Niven|Prototype|Psycho Clown|Psycho Sally|R-Truth|R-Truth (Judgment Day)|R-Truth Ron Cena|Randy Orton|Randy Orton '05|Randy Orton '09|Randy Orton '11|Randy Orton '14|Randy Orton '15|Raquel Rodriguez|Ravishing Rick Rude|Razor Ramon|Red|Rey Fenix|Rey Mysterio|Rey Mysterio '08|Rey Mysterio (Ryu)|Rey Mysterio Jr. '01|Rhea Ripley|Rhea Ripley '17|Rhea Ripley '20|Rhea Ripley \"Ripper Queen\"|Rick Steiner|Ricky Saints|Ridge Holland|Rikishi|Road Dogg|Road Dogg Jesse James|Rob Van Dam|Rob Van Dam '97|Rocky Maivia|Roman Leakee|Roman Reigns|Roman Reigns '19|Roman Reigns '22|Roman Reigns '22 (Brawl)|Roman Reigns OTC Amethyst|Roman Reigns OTC Diamond|Roman Reigns OTC Emerald|Roman Reigns OTC Ruby|Roman Reigns OTC Sapphire|Rosey|Rowdy Roddy Piper|Rowdy Roddy Piper '98|Roxanne Perez|Royce Keys|Rusev|Sami Zayn|Sami Zayn '13|Sandman|Santos Escobar|Scott Hall|Scott Steiner '03|Scott Steiner '93|Sensational Sherri|Seth Rollins|Seth Rollins '12|Seth Rollins '14|Seth Rollins '15|Seth Rollins '17|Seth Rollins '22|Seth Rollins '25|Seth Rollins WM41|Shawn Michaels|Shawn Michaels '05|Shawn Michaels '94|Shawn Michaels '95|Shawn Michaels '97|Shawn Michaels DX|Shawn Spears|Sheamus|Shinsuke Nakamura|Shinsuke Nakamura \u201823|Sid Justice|Sika|Slade|Smash|Sol Ruca|Solo Sikoa|Solo Sikoa '22|Solo Sikoa (Bloodline Suit)|Solo Sikoa (Tribal Chief)|Stacy Keibler|Stephanie McMahon|Stephanie McMahon '14|Stephanie McMahon (Manager)|Stephanie McMahon Enforcer|Stephanie McMahon-Helmsley|Stephanie Vaquer|Stone Cold Steve Austin|Strauss Zelnick|Super Cena|Superstar Billy Graham|Syxx|Talla Tonga|Tama Tonga|Tank Ledger|Tatum Paxley|Tavion Heights|Tavish|Terry Funk|The Captain|The Dark Horse|The Great Khali|The Great Muta|The Hurricane|The Iron Sheik|The Lock|The Miz|The Miz '17|The Miz (A-Lister)|The Rock|The Rock '01|The Rock '13|The Rock '97|The Rock '99|The Rock (M. Bison)|Thea Hail|Theodore Long|Tiffany Stratton|Tito Santana|Tommaso Ciampa|Tonga Loa|Tony D'Angelo|Torrie Wilson|Tre|Trick Williams|Triple H|Triple H '08|Triple H '14|Triple H '98|Triple H '99|Triple H DX|Trish Stratus|Trish Stratus '00|Trish Stratus '03|Tyler Bate|Tyler Breeze|Typhoon|Tyrese Haliburton|Ultimate Warrior|Ultimate Warrior (Blanka)|Ultimate Warrior (No Paint)|Umaga|Uncle Howdy|Undertaker|Undertaker '03|Undertaker '13|Undertaker '20|Undertaker '90|Undertaker '98|Vader|Victoria|Wade Barrett|WALTER|Wendy Choo|William Regal|Wren Sinclair|X-Pac|Xavier Woods|Xavier Woods '17|Yokozuna|Yoshiki Inamura|Zaria|Zelina|Zero|Zoey Stark".split('|');let off26=null;
 const stock=p=>{if(!off26)off26=new Set(OFFICIAL26.flatMap(n=>[nk(n),canon(n)]));const y=yearOf(p.name);return[p.name,nowName(p.name),wasName(p.name),verOf(p)].filter(Boolean).some(n=>off26.has(nk(n))||!y&&off26.has(canon(n)))};
 const inGame=p=>!p.sample&&IDS.t.length>0&&(!!verOf(p)||gidOf(p).length>0),modded=p=>inGame(p)&&!stock(p)&&!kindOf(p);
-const shownAll=()=>{const s=norm($('rq').value),o=$('sort').value,bf=$('brandshow').value,a=list.filter(p=>(norm(p.name+p.file).includes(s)||/^\d+$/.test(s)&&gidOf(p).includes(+s))&&ingFit(p)&&(s||rosterCard(p)||bf==='+mgr'||bf==='+ref'||!staffOnly(p))&&(!bf||(bf==='+disc'?rosterCard(p):bf==='+girl'?girl(p):bf==='+men'?!p.sample&&!girl(p):bf===ADDED?p.added:bf==='+off'?!!offOf(p):bf==='+id'?!p.sample&&gidOf(p).length>0:bf==='+noid'?!p.sample&&!gidOf(p).length:bf==='+champ'?champ(p).length>0:bf==='+mod'?modded(p):bf==='+std'?inGame(p)&&stock(p):bf==='+pwi'?!p.sample&&nowP(p)&&girl(p)===(pwiView==='w')&&pwiRank(p)>0:bf==='+mgr'?MGR.has(whoK(p)):bf==='+ref'?REFS.has(whoK(p)):bf==='WWE'?WWEALL(labelOf(p)):inBrand(labelOf(p)||'?',bf)))),v=p=>lvls(p)?.[1]??0;
+const shownAll=()=>{const s=norm($('rq').value),o=$('sort').value,bf=$('brandshow').value,a=list.filter(p=>(norm(p.name+p.file).includes(s)||/^\d+$/.test(s)&&gidOf(p).includes(+s))&&ingFit(p)&&(s||p.fromTable||rosterCard(p)||bf==='+mgr'||bf==='+ref'||!staffOnly(p))&&(!bf||(bf==='+disc'?rosterCard(p):bf==='+girl'?girl(p):bf==='+men'?!p.sample&&!girl(p):bf===ADDED?p.added:bf==='+off'?!!offOf(p):bf==='+id'?!p.sample&&gidOf(p).length>0:bf==='+noid'?!p.sample&&!gidOf(p).length:bf==='+champ'?champ(p).length>0:bf==='+mod'?modded(p):bf==='+std'?inGame(p)&&stock(p):bf==='+pwi'?!p.sample&&nowP(p)&&girl(p)===(pwiView==='w')&&pwiRank(p)>0:bf==='+mgr'?MGR.has(whoK(p)):bf==='+ref'?REFS.has(whoK(p)):bf==='WWE'?WWEALL(labelOf(p)):inBrand(labelOf(p)||'?',bf)))),v=p=>lvls(p)?.[1]??0;
   return bf==='+pwi'?a.sort((x,y)=>pwiRank(x)-pwiRank(y)||x.name.length-y.name.length):o==='name'?a.sort((x,y)=>byName(x.name,y.name)):o==='low'?a.sort((x,y)=>v(x)-v(y)):o==='high'?a.sort((x,y)=>v(y)-v(x)):a.reverse()};
 const byName=(x,y)=>{const f=n=>n.replace(/^[^\p{L}\d]+/u,'').replace(/^THE (?=.)/i,'');return f(x).localeCompare(f(y))||x.localeCompare(y)};
 // real wrestlers first, made-up characters and staff last
@@ -994,10 +997,10 @@ const idKeys=p=>{const a=[p.name,nowName(p.name),wasName(p.name)].filter(Boolean
 // The same person under another ring name.
 const ONEP={mattcardona:'zackryder',brokenmatthardy:'matthardy',matthardyv1:'matthardy',brothernero:'jeffhardy',drewgalloway:'drewmcintyre',junglejackperry:'jackperry',jungleboy:'jackperry',nicholasjackson:'nickjackson',matthewjackson:'mattjackson',robertroode:'bobbyroode',learningtreechrisjericho:'chrisjericho',chrisjerichoearly:'chrisjericho',kennyomegacleanerbc:'kennyomega',kennyomegacleaner:'kennyomega',stingmaineventmafia:'sting',adamcolekingdom:'adamcole',jacobfatumlw:'jacobfatu',rhinoaew:'rhyno',rhinoecw:'rhyno',rhino:'rhyno',thegreatmuta:'keijimuto',kingbooker:'bookert',stardust:'codyrhodes',mariahmay:'blakemonroe',sashabanks:'mercedesmone',kenkennedy:'mrkennedy',mranderson:'mrkennedy',tamina10:'tamina',carmella17:'carmella',scottytoohotty:'scotty2hotty',donovandijak24:'donovandijak'};
 const oneP=n=>{const c=canon(n);return ONEP[c]||c};let verIx=null;
-const verOf=p=>{if(p.sample||!IDS.t.length)return'';if(verIx?.at!==IDS.t){const m=new Map();for(const[i,n]of IDS.t)for(const k of[oneP(n),oneP(nowName(n)),oneP(wasName(n)||n)])if(!m.has(k))m.set(k,i);verIx={at:IDS.t,m}}const i=verIx.m.get(oneP(p.name))??verIx.m.get(oneP(wasName(p.name)||p.name));return i==null?'':idRow.get(i)};
+const verOf=p=>{if(p.sample||p.fromTable&&!rosterCard(p)||!IDS.t.length)return'';if(verIx?.at!==IDS.t){const m=new Map();for(const[i,n]of IDS.t)for(const k of[oneP(n),oneP(nowName(n)),oneP(wasName(n)||n)])if(!m.has(k))m.set(k,i);verIx={at:IDS.t,m}}const i=verIx.m.get(oneP(p.name))??verIx.m.get(oneP(wasName(p.name)||p.name));return i==null?'':idRow.get(i)};
 // The file's own ID wins, then one you confirmed, then the same name in the table. Two IDs under one name are both shown.
-function gidOf(p){if(p.sample)return[];if(rosterCard(p))return[p.rosterId];const w=p.added?0:wid(p);if(w>0)return[w];const y=IDS.ok[nk(p.name)];if(y)return[y];for(const k of idKeys(p))if(idBy.has(k))return idBy.get(k);return[]}
-const gidText=p=>{const g=gidOf(p);return g.length?'ID '+g.join(' or '):''};
+function gidOf(p){if(p.sample)return[];if(rosterCard(p))return[p.rosterId];if(p.fromTable)return[];const w=p.added?0:wid(p);if(w>0)return[w];const y=IDS.ok[nk(p.name)];if(y)return[y];for(const k of idKeys(p))if(idBy.has(k))return idBy.get(k);return[]}
+const gidText=p=>{const g=gidOf(p);return g.length?'ID '+g.join(' or '):p.fromTable?'ID 0 · Not linked':''};
 function readTable(b){const v=new DataView(b.buffer,b.byteOffset,b.byteLength),u=o=>v.getUint32(o,true),h=o=>v.getUint16(o,true),tab=t=>{const q=t-v.getInt32(t,true),n=(h(q)-4)/2;return i=>{const d=i<n?h(q+4+2*i):0;return d?t+d:0}},to=o=>o+u(o);
   const f=tab(u(0))(0),a=to(f),n=u(a);if(!n||n>2e4)throw 0;const out=[];for(let i=0;i<n;i++){const p=tab(to(a+4+4*i))(1);if(!p)continue;const x=tab(to(p)),w=x(2),k=x(7);if(w&&k){let hex='',at=0;const q=x(32),g=q&&tab(to(q))(0),c=g&&to(g);if(c&&u(c)>=51&&c+55<=b.length){at=c+4;for(let j=0;j<24;j++)hex+=b[at+j].toString(16).padStart(2,'0')}let inf=null;try{inf=tableInfo(v,b,x,tab,to,at)}catch{}out.push([h(w),u(k),hex,at,inf])}}if(!out.length)throw 0;return out}
 function readText(b){const v=new DataView(b.buffer,b.byteOffset,b.byteLength),n=v.getUint32(4,true);if(!n||8+12*n>b.length)throw 0;const m=new Map();for(let i=0;i<n;i++){const q=8+12*i;m.set(v.getUint32(q+8,true),v.getUint32(q,true))}
@@ -1058,7 +1061,7 @@ function bill(){const v=$('brandshow').value,s=$('rq').value.trim(),isNew=isNewL
   for(const p of a)if(five.length<5&&!five.includes(p)&&!BUMS.has(nk(p.name)))five.push(p);const rest=five.slice(0,5);
   {const c=BANNER[v]||(v==='AEW / ROH'?BANNER.ROH:['#e2142f','#a80b20','#fff']),L=$('lead');L.style.setProperty('--l1',c[0]);L.style.setProperty('--l2',c[1]);L.style.setProperty('--lt',c[2]);L.classList.toggle('dark',c[2]!=='#fff');L.classList.toggle('many',v==='AEW');L.classList.toggle('honor',v==='ROH');const bg={AEW:'aew',Raw:'wwe',SmackDown:'sd',WWE:'wwe',NXT:'nxt',ROH:'roh','AEW / ROH':'roh',Independent:'indie',ECW:'ecw'}[v];if(bg){L.dataset.bg=bg;L.style.setProperty('--lt','#fff')}else delete L.dataset.bg;if(v==='NXT'){L.style.setProperty('--l1','#8b929f');L.style.setProperty('--l2','#343945')}}
   $('bill').hidden=rest.length<3;const k=rest.map(p=>typeof p==='string'?p:p.id+p.name+(picOf(p)?.r??picOf(p)?.src??'')+tag.get(p)).join('|');if(k===billKey)return;billKey=k;$('bill').setAttribute('aria-label',pw?.length?'PWI top five':tag.size?'Champions':'Highest level here');$('bill').style.gridTemplateColumns=`repeat(${rest.length||1},minmax(0,1fr))`;$('bill').innerHTML=rest.map(p=>typeof p==='string'?`<button data-new="${esc(p)}" style="${lit(newBrand(p))}">${face({name:p},ownPic(p))}<b>${esc(nowName(fixName(p)))}<small>${esc(tag.get(p)||'')}</small></b></button>`:`<button data-p="${esc(p.id)}" style="${lit(brandOf(p))}">${face(p)}<b>${esc(p.name)}${tag.has(p)?`<small>${esc(tag.get(p))}</small>`:''}</b></button>`).join('')}
-function home(){if(list.some(rosterCard))cshown=Math.max(cshown,list.length);tdMemo=null;brandList();tabsDraw();ingDraw();bill();scaleBar();lvBar();tdBar();fixBar();aside();const isNew=isNewList($('brandshow').value);for(const i of['mass','gen','mvb','msave','mdl'])$(i).hidden=isNew;$('newadd').hidden=!isNew;$('hbar').classList.remove('none');$('hbar').classList.toggle('isnew',isNew);$('every').hidden=isNew;if(isNew)return newHome();const a=shownList(),n=picked().length,real=list.filter(p=>!p.sample).length,part1=$('brandshow').value||$('rq').value.trim()||ING&&ingOn(),off=picked().filter(p=>!a.includes(p)).length;$('every').textContent=part1?`Generate for these ${a.filter(p=>!p.sample).length}`:'Generate for everyone';
+function home(){if(list.some(p=>p.fromTable||rosterCard(p)))cshown=Math.max(cshown,list.length);tdMemo=null;brandList();tabsDraw();ingDraw();bill();scaleBar();lvBar();tdBar();fixBar();aside();const isNew=isNewList($('brandshow').value);for(const i of['mass','gen','mvb','msave','mdl'])$(i).hidden=isNew;$('newadd').hidden=!isNew;$('hbar').classList.remove('none');$('hbar').classList.toggle('isnew',isNew);$('every').hidden=isNew;if(isNew)return newHome();const a=shownList(),n=picked().length,real=list.filter(p=>!p.sample).length,part1=$('brandshow').value||$('rq').value.trim()||ING&&ingOn(),off=picked().filter(p=>!a.includes(p)).length;$('every').textContent=part1?`Generate for these ${a.filter(p=>!p.sample).length}`:'Generate for everyone';
   $('every').hidden=!!real&&!a.length;$('count').textContent=real&&!a.length&&alsoFound(nk($('rq').value)).length?'Nobody in your files yet. The ones below are ready to add.':real?`${part1?`${a.filter(p=>!p.sample).length} of ${real} wrestlers shown`:`${real} wrestler${real>1?'s':''}`}${n?`, ${n} selected${off?` (${off} not on screen now)`:''}`:'. Tap a card to edit one, or tick several to edit them together.'}`:'This one is a sample. Add your own profiles: a few files, a whole folder, or a zip.';
   $('cards').innerHTML=a.slice(0,cshown).map(p=>{const m=lvls(p);return`<div class="card${sel.has(p.id)?' on':''}${girl(p)?' girl':''}" style="${lit(brandOf(p))}"><button data-p="${esc(p.id)}">${face(p)}${pwiTag(p)}${icons(p)}<span class="cap"><b>${esc(p.name)}${p.dirty?' •':''}</b>${brandOf(p)?`<em>${brandTag(labelOf(p))}</em>`:''}${chm(champ(p))}${(g=>g?`<i class="gid">${g}</i>`:IDS.t.length&&!p.sample?`<i class="gid">${verOf(p)?'In your game as '+esc(verOf(p)):'Not in your game'}</i>`:'')(gidText(p))}<span>${m?(m[0]!==m[1]?`${m[0]} → `:'')+`<strong>${m[1]}</strong> overall`:p.fromTable?'Info only':'Layout not recognized'}</span></span></button><label class="tick"><input type="checkbox" id="k-${esc(p.id)}" data-k="${esc(p.id)}" aria-label="Select ${esc(p.name)}"${sel.has(p.id)?' checked':''}></label></div>`}).join('')+(x=>!x.length?(a.length?'':'<p>No wrestler matches that search.</p>'):$('brandshow').value?[[IN1,x.filter(n=>gRow(n))],[OUT1,x.filter(n=>!gRow(n))]].filter(q=>q[1].length).map(([t,q])=>`<details class="sub" data-sub="${t}"${SHUT.has(t)?'':' open'}><summary>${esc($('brandshow').value)}: ${t} (${q.length})</summary><div class="row subrow"><label class="row" style="flex-wrap:nowrap"><input type="checkbox" data-suball="${t}" style="width:24px;min-height:24px;flex:none"${q.every(n=>selNew.has(n))?' checked':''}><b>Select all ${q.length}</b></label><button class="go" data-act="subadd" data-t="${t}"></button></div><div class="cards">${q.map(n=>newCard(n,1)).join('')}</div></details>`).join(''):`<h3 class="more">${a.length?'Also found':'No file here yet, but found'} in your game or on a real roster</h3>`+x.map(n=>newCard(n)).join(''))(alsoFound(nk($('rq').value)));subDraw();
   $('cmore').hidden=a.length<=cshown;$('all').textContent=a.length&&a.every(p=>sel.has(p.id))?'Clear selection':'Select all';
@@ -1073,7 +1076,7 @@ function curBtn(){const k=cur&&curSongFor(cur),b=$('curb');b.hidden=!k;if(k)b.te
 function raheem(){const f=$('facts');if(f.textContent.includes('Cody Garrett'))f.innerHTML=esc(f.textContent).replace(/Garrett/g,'<b style="color:#ffd86b">Raheem</b>')}
 function facts(){advLine();for(const o of $('brandpick').options)if(o.value==='Legend')o.textContent=labelOf(cur)==='Legend / Independent'?'Legend / Independent':'Legend';glance();tdMemo=null;musLine();gfxLine();tdLine();const o=offOf(cur),q=cur.sample||/^(Legend|Old version|Celebrity|)$/.test(brandOf(cur));$('offl').hidden=!o;$('offl').textContent=o?(cur.off?`Inactive since ${o[0]||'you marked it'}.`:`Hurt and off TV since ${o[0]}${o[1]?`: ${/^ATFL|^ACL/.test(o[1])?o[1]:o[1][0].toLowerCase()+o[1].slice(1)}`:''}.`):'';$('offt').hidden=!!q&&!o;$('offt').textContent=o?'Back on TV':'Mark inactive';const b=cur.sample?null:bio(cur),l=infoAt(cur,'location_callname'),c=l<0?null:outEdits(cur).get(l)??cur.leaves[l].v;$('facts').hidden=!b;queueMicrotask(raheem);$('facts').textContent=b?[b[0]&&nk(b[0])!==nk(cur.name)?b[0]:'',b[1]?'from '+b[1]:'',c&&PPL.L[c]&&PPL.L[c]!==b[1]?`announced from ${PPL.L[c]}`:''].filter(Boolean).join(', ').replace(/^f/,'F'):'';const ys=cur.sample?null:yearsOf(cur.name),wh=ys?inYear(cur.name,...ys):[];if(wh.length){$('facts').hidden=false;$('facts').textContent+=($('facts').textContent?'. ':'')+`In ${ys[0]===ys[1]?ys[0]:ys[0]+' to '+ys[1]}: ${listOf(wh)}.`}}
 function hero(){setTimeout(galDraw);brandPick();facts();setTimeout(whenUi);const a=has('attr'),sty=style!=='own';$('who').textContent=cur.name;$('who').classList.toggle('girl',girl(cur));
-  $('src').textContent=cur.sample?'Sample with made-up numbers. Open your own file to replace it.':(wasName(cur.name)?`Formerly ${wasName(cur.name)}. `:'')+(g=>g.length?`Game ID ${g.join(' or ')}${idRow.has(g[0])&&nk(idRow.get(g[0]))!==nk(cur.name)?`, called ${idRow.get(g[0])} in your game`:''}. `:'')(gidOf(cur))+(cur.fromTable?'DISCOVERY roster · Info only. Open an exported profile for moves, music and GFX.':cur.file)+({json:'',packed:' (packed, downloads as JSON)'}[cur.kind]??' (compressed)')+(cur.dirty?', not saved to the library':cur.saved?', saved in your library':'');
+  $('src').textContent=cur.sample?'Sample with made-up numbers. Open your own file to replace it.':(wasName(cur.name)?`Formerly ${wasName(cur.name)}. `:'')+(g=>g.length?`Game ID ${g.join(' or ')}${idRow.has(g[0])&&nk(idRow.get(g[0]))!==nk(cur.name)?`, called ${idRow.get(g[0])} in your game`:''}. `:'')(gidOf(cur))+(cur.fromTable?(rosterCard(cur)?'Linked to your DISCOVERY roster.':'Game ID 0 · Not linked. Choose your DISCOVERY folder in Help.')+(hasMoves(cur)?' Preset moves: '+(packOf(cur)?.name||cur.name)+'.':''):cur.file)+({json:'',packed:' (packed, downloads as JSON)'}[cur.kind]??' (compressed)')+(cur.dirty?', not saved to the library':cur.saved?', saved in your library':'');
   {const m=lvls(cur);$('was').textContent=m?m[0]:'–';$('now').textContent=m?m[1]:'–'}$('avn').textContent=a.length?`Average of all attributes: ${Math.round(mean(a.map(old)))} before, ${Math.round(mean(a.map(val)))} now.`:'';
   $('cap').textContent=a.length?'Blue is before, red is what you added. Tap a bar to edit it.':'No attributes recognized. Look under Every number.';
   if($('sky').children.length!==a.length||$('sky').dataset.id!==cur.id){$('sky').dataset.id=cur.id;$('sky').innerHTML=a.map(()=>'<button><i></i><i></i></button>').join('')}
@@ -1362,7 +1365,7 @@ async function review(bare,noff){await movesIn().catch(()=>{});const mods=bare==
   if(cur.sample)return say('This is only a sample, so there is no real file to download. Open your own profile first.');
   await people;try{ready={p:cur,bare:bare===1,noff:noff===1,data:await build(cur,swap||noff===1?new Map([...outEdits(cur),...(swap||[]),...(noff===1?fsw:[])]):outEdits(cur))}}catch(e){return say(e.message)}
   const c=[...cur.edits].sort((a,b)=>a[0]-b[0]),fx=fixes(cur),rb=await readBack(cur,ready.data);
-  dialog(`<h2>${c.length?`${c.length} thing${c.length>1?'s':''} changed in ${esc(cur.file)}`:fx.length?'Ready to download':'No changes yet'}</h2><p>${c.length?'Checked: the new file opens, and putting the old numbers back gives your original exactly. Nothing else changed.':fx.length?'Only the info below changes.':'You would get an exact copy of your original file.'}</p>${rb}${mods.length?`<div class="note"><b>This profile needs the Ports Pack mod</b><span>${modSay(mods,8)}. In a game without the mod these moves will not work.</span><div class="row"><button data-act="dlplain">Make one for people without the mod</button></div></div>`:swap?.size?`<div class="note"><b>Made for a game without the Ports Pack</b><span>${swap.size} ported move${swap.size>1?'s are':' is'} swapped for normal game moves in this download only: ${esc([...swap].slice(0,8).map(([i,v])=>mvName(get(i))+' to '+mvName(v)).join(', '))}. The wrestler here keeps theirs.</span></div>`:''}${fsw.size?(noff===1?ffDone(fsw.size):ffNote('dlff','This profile uses')):''}${fx.length?`<h3>Info put right</h3><div class="chg">${fx.map(x=>`<p><span>${infoLab(x.k)}</span><b>${infoShow(x.i,x.was)} → ${infoShow(x.i,x.v)}</b></p>`).join('')}</div>${c.length?'<h3>Your changes</h3>':''}`:''}${c.length?`<div class="chg">${c.map(([i,v])=>`<p><span>${nameFor(i)||infoLab(cur.leaves[i].p.at(-1))||`<code>${esc(cur.leaves[i].p.join('.'))}</code>`}</span><b>${infoShow(i,cur.leaves[i].v)} → ${infoShow(i,v)}</b></p>`).join('')}</div>`:''}<div class="row"><button class="go" data-act="dl">Download ${esc(outName(cur))}</button><button data-act="dlz">Download as zip</button>${closeB}</div>${checkIt(cur)}${cur.fromTable?'<div class="part did"><p><b>DISCOVERY roster info only.</b> This JSON contains the available Info and names. It has no motion, moveset or attire. Keep your original profile.</p></div>':onlyAt(cur)?`<div class="part did"><p><b>Info and attributes only.</b> ${LOADIT} Leave the moves, entrance and look out: those belong to another file.</p></div>`:`<h2>Import it with DISCOVERY</h2>${IMPORT}`}`)}
+  dialog(`<h2>${c.length?`${c.length} thing${c.length>1?'s':''} changed in ${esc(cur.file)}`:fx.length?'Ready to download':'No changes yet'}</h2><p>${c.length?'Checked: the new file opens, and putting the old numbers back gives your original exactly. Nothing else changed.':fx.length?'Only the info below changes.':'You would get an exact copy of your original file.'}</p>${rb}${mods.length?`<div class="note"><b>This profile needs the Ports Pack mod</b><span>${modSay(mods,8)}. In a game without the mod these moves will not work.</span><div class="row"><button data-act="dlplain">Make one for people without the mod</button></div></div>`:swap?.size?`<div class="note"><b>Made for a game without the Ports Pack</b><span>${swap.size} ported move${swap.size>1?'s are':' is'} swapped for normal game moves in this download only: ${esc([...swap].slice(0,8).map(([i,v])=>mvName(get(i))+' to '+mvName(v)).join(', '))}. The wrestler here keeps theirs.</span></div>`:''}${fsw.size?(noff===1?ffDone(fsw.size):ffNote('dlff','This profile uses')):''}${fx.length?`<h3>Info put right</h3><div class="chg">${fx.map(x=>`<p><span>${infoLab(x.k)}</span><b>${infoShow(x.i,x.was)} → ${infoShow(x.i,x.v)}</b></p>`).join('')}</div>${c.length?'<h3>Your changes</h3>':''}`:''}${c.length?`<div class="chg">${c.map(([i,v])=>`<p><span>${nameFor(i)||infoLab(cur.leaves[i].p.at(-1))||`<code>${esc(cur.leaves[i].p.join('.'))}</code>`}</span><b>${infoShow(i,cur.leaves[i].v)} → ${infoShow(i,v)}</b></p>`).join('')}</div>`:''}<div class="row"><button class="go" data-act="dl">Download ${esc(outName(cur))}</button><button data-act="dlz">Download as zip</button>${closeB}</div>${checkIt(cur)}${cur.fromTable?'<div class="part did"><p><b>Roster preset.</b> Includes only the sections available in this editor. Check moves, theme and GFX before importing. Keep your original profile.</p></div>':onlyAt(cur)?`<div class="part did"><p><b>Info and attributes only.</b> ${LOADIT} Leave the moves, entrance and look out: those belong to another file.</p></div>`:`<h2>Import it with DISCOVERY</h2>${IMPORT}`}`)}
 function testUi(sec){const defs=sec==='attr'?ATTR:AI,len=LISTS[sec][1],what=sec==='attr'?'attributes':'AI tendencies';
   dialog(`<h2>Match the ${what} to your game</h2><ol><li>Download the test file. It is a copy of ${esc(cur.name)} where every number in the list is different, 41 to ${40+len}.</li><li>Import it with DISCOVERY and open the ${what} in the game.</li><li>Type what the game shows beside each name, then tap Set names.</li><li>Import your real profile again to undo the test.</li></ol><p class="soft">The test file has its own name, so it can't be mixed up with your profile. </p><div><button data-act="tdl" data-sec="${sec}">Download test file</button></div><div class="mg">${defs.map(d=>`<label>${d.l}<input type="number" inputmode="numeric" id="t-${d.id}" min="41" max="${40+len}"></label>`).join('')}</div><p id="terr" role="alert"></p><div class="row"><button class="go" data-act="tset" data-sec="${sec}">Set names</button>${closeB}</div>`)}
 
@@ -1417,7 +1420,7 @@ async function localLib(){const d=await new Promise((ok,no)=>{const r=indexedDB.
 async function eachDoc(col,fn){if(lib?.local)return fn(await lib.all());if(!col.where)return fn((await col.get()).docs);let last='';for(;;){let q=col.orderBy('id');if(last)q=q.where('id','>',last);let s;for(let t=0;;t++)try{s=await q.limit(250).get();break}catch(e){if(t>3||!/unavailable|resource_exhausted/.test(e.code))throw e;await new Promise(r=>setTimeout(r,700*2**t))}
   const a=s.docs.filter(x=>x.data().id>last);if(!a.length)return;last=a.at(-1).data().id;await fn(a)}}
 // The line at the bottom: what changed in this version, or that Claude is working on the next one right now.
-const VER={at:'2026-12-23T20:21Z',t:'Open your whole DISCOVERY roster',n:["Every named game ID gets a card, including alternate versions. Click a character to edit the available info and attributes. Existing profiles and edits stay in place. Level by date is back on the left, next to the editor tabs.","Choose discovery_data in Help to load names, IDs, paybacks and music. You can also choose the files individually.","Open Moves → Moveset Mover to preview, select and undo changes, or download a copy. Check flagged moves in DISCOVERY. The previous website order is the default.", "AI sequences have their own tab. Your plans and the file’s sequences stay separate.","The moveset button is now called Moveset Mover.", "Jurassic Express now gets Thoracic Express in a tag slot when you update their moves.", "Moveset Mover: open a wrestler, go to Moves, and choose a moveset file to copy its moves over.", "If a file has AI sequences in it, the AI sequences section now lists them. You can’t edit them yet.", "Under the red bars there is now a short list of what changed.", "The top 10 have a PWI badge in the corner of their card. No. 1 has gold writing, 2 to 5 are gold, 6 to 10 platinum.", "The PWI list waits for your library, so it stops saying people are missing while it loads. It has a See their profiles button.", "Teams shows current WWE, AEW, ROH and TNA teams only, one of each person.", "Tapping someone while your library is still loading now waits and opens them, instead of offering to add a second copy.", "The PWI box is bigger with white writing.", "Meltzer Driver and the other tag moves that were missing are in the tag list now. Pressing Moves puts a current team’s own move in their tag slot.", "AEW people with no call name get their Justin Roberts AEW pack number when you download. Anyone who already has one is left alone.", "The AEW banner is now your MJF art.", "New PWI 500 ’26 button under the company tabs: the whole list, with your wrestlers in it.", "Fixed: the side tab had pushed the banner sideways. AEW and ECW photos now show whole instead of zoomed.", "The PWI No. 1 gets a galaxy badge.", "PWI badge now covers all 500 men. Women show their top 10 for now.", "A PWI rank badge sits by Call name: platinum for top 5, then gold, silver and bronze down to 50.", "Daniel Garcia is in the Freeze move list, and more of the game’s taunts are now offered.", "Added 931 move names that were missing, including Casket Drop (Coffin Drop) 1 and 2.", "Darby Allin: Coffin Drop first, Scorpion Death Drop as fifth finisher and a signature (press Moves).", "Jackson Drake: the springboard Moonstomp now goes in when you press Moves.", "Long lists have a second \"Use the ticked ones\" at the top.", "Wrestler page is shorter on a computer, and the backgrounds are 4K.", "One Clark Connors card; the spare is in Clean up.", "Poison Mist stays only for people who really use it. Tap Paybacks to apply.", "Removed the second copies of M by Elegance, Heather by Elegance, Jada Stone and Dr Wagner Jr.", "On a computer the main buttons now sit in a tab on the left.", "Fixed: the last update had put the Ports Pack markers on the wrong moves. If you downloaded without the mod in the last few minutes, download again.", "Wrestlers with their own Fight Forever taunts have a button for them on the Moves tab. Tick several and press Moves to do them together. Needs the taunt pack in the game.", "Downloading a wrestler with Fight Forever taunts now warns you, and can give you the regular taunts instead.", "The 159 AEW Fight Forever taunts from your CAMMoveData are in the taunt lists. Search \"AEW FF\". They only work in a game that has the taunt pack.", "Kenta Kobashi and Nick Wayne now have their advanced entrances from Ringdex.", "Back to original overall: one tap on a wrestler puts their numbers back to what the file had.", "The ECW tab has your photo as its banner, and every banner is cleaner and sharper.", "Manager and referee pictures, a Stardom tab, and My game filters: Modded in or Came with the game.", "No move suggestions for people who came with the game. Moxley now gets the Death Rider and the Bulldog Choke.", "Downloads now fill in the wrestler ID from your DISCOVERY roster when the file has none, and set the victory movies to match the Titantron set.", "Fixed: the Attributes, Info, AI and Moves tabs on a wrestler’s page are back.", "Update to today: one tap on a wrestler asks Claude and changes the numbers, with Undo. From their career is now up front in Generate, and choosing an era asks Claude.", "Filters are grouped: companies, then WWE brands, then lists. The brand menu is sorted into groups.", "New tabs on the front: WWE (Raw, SmackDown, NXT and Evolve together), Champions, Inactive, Managers, Referees and Teams. Close is now at the top of every pop-up.", "Tapping a champion or a top-five picture opens their page.", "Nikki Blackheart and Adam Pearce are back. They are real wrestlers I had hidden.", "Current songs: if your music list has the song someone comes out to now, Use current song puts it in. Themes and GFX does everyone at once; title-only matches start unticked.", "Will Ospreay, Kam Hendrix, Misawa and Kawada have advanced entrances from Ringdex: Add to profile puts the entrance motions into the file, and your music and GFX stay.", "On a wrestler’s page: Compare puts two side by side, Other versions jumps between them, and a new row shows height, weight, social handle and call name number.", "Your new Ryohei Oiwa render is in.", "Necro Butcher, Human Tornado and others from the independent scene now show as Legend / Independent.", "A search box at the top takes you straight to any wrestler.", "Raw, SmackDown and NXT people now stand in front of your stage pictures, WWE legends in front of the Legends shield, and other legends on gold.", "Sharper pictures for Bobby Fish and Roderick Strong in the Undisputed Era. The bruised Cody Rhodes is gone.", "Moves gives every version of a signature move, such as all four of Bandido’s 21-Plex. Moves already in a file stay.", "Jackson Drake gets the Springboard Moonstomp when you press Moves. Check it in the game.", "Moves: there is a search box for the wrestler you want to copy. Type part of a name and press Copy their move set.", "The front page heading is Profile Editor now, and the small title in the top bar is gone.", "142 current WWE wrestlers now use their picture from wwe.com, sharp and cut out. Year versions keep their own picture, so nobody shares one.", "Themes: if your music list has a slot under somebody’s own name, they get it, even when they are not in your game. That gives EC3 and Fit Finlay their own.", "David Finlay gets the plain David Finlay slot, not the one that carries John Cena’s song.", "Cesaro is left alone and is no longer matched with Claudio.", "Also new since this morning: move sets, GFX matching, champions and icons, category banners, the drop box for your roster, and LaBron Kozone."]};let LIVE=null;
+const VER={at:'2026-12-23T20:30Z',t:'Link your game IDs and choose installed packs',n:["The starter roster uses ID 0. Choose your own DISCOVERY folder to link characters. Ports Pack and Fight Forever taunts are separate choices in Help.","Every named game ID gets a card, including alternate versions. Click a character to edit the available info and attributes. Existing profiles and edits stay in place. Level by date is back on the left, next to the editor tabs.","Choose discovery_data in Help to load names, IDs, paybacks and music. You can also choose the files individually.","Open Moves → Moveset Mover to preview, select and undo changes, or download a copy. Check flagged moves in DISCOVERY. The previous website order is the default.", "AI sequences have their own tab. Your plans and the file’s sequences stay separate.","The moveset button is now called Moveset Mover.", "Jurassic Express now gets Thoracic Express in a tag slot when you update their moves.", "Moveset Mover: open a wrestler, go to Moves, and choose a moveset file to copy its moves over.", "If a file has AI sequences in it, the AI sequences section now lists them. You can’t edit them yet.", "Under the red bars there is now a short list of what changed.", "The top 10 have a PWI badge in the corner of their card. No. 1 has gold writing, 2 to 5 are gold, 6 to 10 platinum.", "The PWI list waits for your library, so it stops saying people are missing while it loads. It has a See their profiles button.", "Teams shows current WWE, AEW, ROH and TNA teams only, one of each person.", "Tapping someone while your library is still loading now waits and opens them, instead of offering to add a second copy.", "The PWI box is bigger with white writing.", "Meltzer Driver and the other tag moves that were missing are in the tag list now. Pressing Moves puts a current team’s own move in their tag slot.", "AEW people with no call name get their Justin Roberts AEW pack number when you download. Anyone who already has one is left alone.", "The AEW banner is now your MJF art.", "New PWI 500 ’26 button under the company tabs: the whole list, with your wrestlers in it.", "Fixed: the side tab had pushed the banner sideways. AEW and ECW photos now show whole instead of zoomed.", "The PWI No. 1 gets a galaxy badge.", "PWI badge now covers all 500 men. Women show their top 10 for now.", "A PWI rank badge sits by Call name: platinum for top 5, then gold, silver and bronze down to 50.", "Daniel Garcia is in the Freeze move list, and more of the game’s taunts are now offered.", "Added 931 move names that were missing, including Casket Drop (Coffin Drop) 1 and 2.", "Darby Allin: Coffin Drop first, Scorpion Death Drop as fifth finisher and a signature (press Moves).", "Jackson Drake: the springboard Moonstomp now goes in when you press Moves.", "Long lists have a second \"Use the ticked ones\" at the top.", "Wrestler page is shorter on a computer, and the backgrounds are 4K.", "One Clark Connors card; the spare is in Clean up.", "Poison Mist stays only for people who really use it. Tap Paybacks to apply.", "Removed the second copies of M by Elegance, Heather by Elegance, Jada Stone and Dr Wagner Jr.", "On a computer the main buttons now sit in a tab on the left.", "Fixed: the last update had put the Ports Pack markers on the wrong moves. If you downloaded without the mod in the last few minutes, download again.", "Wrestlers with their own Fight Forever taunts have a button for them on the Moves tab. Tick several and press Moves to do them together. Needs the taunt pack in the game.", "Downloading a wrestler with Fight Forever taunts now warns you, and can give you the regular taunts instead.", "The 159 AEW Fight Forever taunts from your CAMMoveData are in the taunt lists. Search \"AEW FF\". They only work in a game that has the taunt pack.", "Kenta Kobashi and Nick Wayne now have their advanced entrances from Ringdex.", "Back to original overall: one tap on a wrestler puts their numbers back to what the file had.", "The ECW tab has your photo as its banner, and every banner is cleaner and sharper.", "Manager and referee pictures, a Stardom tab, and My game filters: Modded in or Came with the game.", "No move suggestions for people who came with the game. Moxley now gets the Death Rider and the Bulldog Choke.", "Downloads now fill in the wrestler ID from your DISCOVERY roster when the file has none, and set the victory movies to match the Titantron set.", "Fixed: the Attributes, Info, AI and Moves tabs on a wrestler’s page are back.", "Update to today: one tap on a wrestler asks Claude and changes the numbers, with Undo. From their career is now up front in Generate, and choosing an era asks Claude.", "Filters are grouped: companies, then WWE brands, then lists. The brand menu is sorted into groups.", "New tabs on the front: WWE (Raw, SmackDown, NXT and Evolve together), Champions, Inactive, Managers, Referees and Teams. Close is now at the top of every pop-up.", "Tapping a champion or a top-five picture opens their page.", "Nikki Blackheart and Adam Pearce are back. They are real wrestlers I had hidden.", "Current songs: if your music list has the song someone comes out to now, Use current song puts it in. Themes and GFX does everyone at once; title-only matches start unticked.", "Will Ospreay, Kam Hendrix, Misawa and Kawada have advanced entrances from Ringdex: Add to profile puts the entrance motions into the file, and your music and GFX stay.", "On a wrestler’s page: Compare puts two side by side, Other versions jumps between them, and a new row shows height, weight, social handle and call name number.", "Your new Ryohei Oiwa render is in.", "Necro Butcher, Human Tornado and others from the independent scene now show as Legend / Independent.", "A search box at the top takes you straight to any wrestler.", "Raw, SmackDown and NXT people now stand in front of your stage pictures, WWE legends in front of the Legends shield, and other legends on gold.", "Sharper pictures for Bobby Fish and Roderick Strong in the Undisputed Era. The bruised Cody Rhodes is gone.", "Moves gives every version of a signature move, such as all four of Bandido’s 21-Plex. Moves already in a file stay.", "Jackson Drake gets the Springboard Moonstomp when you press Moves. Check it in the game.", "Moves: there is a search box for the wrestler you want to copy. Type part of a name and press Copy their move set.", "The front page heading is Profile Editor now, and the small title in the top bar is gone.", "142 current WWE wrestlers now use their picture from wwe.com, sharp and cut out. Year versions keep their own picture, so nobody shares one.", "Themes: if your music list has a slot under somebody’s own name, they get it, even when they are not in your game. That gives EC3 and Fit Finlay their own.", "David Finlay gets the plain David Finlay slot, not the one that carries John Cena’s song.", "Cesaro is left alone and is no longer matched with Claudio.", "Also new since this morning: move sets, GFX matching, champions and icons, category banners, the drop box for your roster, and LaBron Kozone."]};let LIVE=null;
 const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
 function upd(){const e=$('upd'),on=LIVE?.on&&Date.now()-new Date(LIVE.at)<4*36e5;e.hidden=false;e.classList.toggle('on',!!on);e.classList.toggle('one',!on);e.textContent=on?`Claude is updating this page now: ${LIVE.text}. It may refresh, so save your edits.`:`Updated ${when(VER.at)}. ${VER.t}`}
 upd();setInterval(upd,60000);
@@ -1429,7 +1432,8 @@ async function connect(){const c=window.claude,use=n=>c?.use?Promise.resolve().t
     const col=db&&id&&no!==false?db.collection('data/users/'+id):null;lib=col||await localLib();
     const one=async n=>{const s=await lib.doc(n).get();return s.exists?s.data().json:null},o=await one('_order'),pc=await one('_pics'),py=await one('_pay');
     try{const j=await one('_mine');if(j)MINE=JSON.parse(j)}catch{}try{const j=await one('_music');if(j){MUS=await idsIn(j);musIndex();teamsIn()}}catch{}try{const j=await one('_gfx');if(j){GFX=await idsIn(j);gfxIndex()}}catch{}
-    try{const j=await one('_ids');if(j)IDS=await idsIn(j);if((admin||OFFLINE)&&!IDS.t.some(x=>x[3])){const T=(await part('ids.js')).T,m=new Map(T.map(x=>[x[0],x]));IDS.t=IDS.t.length?IDS.t.map(x=>m.get(x[0])?.[1]===x[1]?m.get(x[0]):x):T}idIndex()}catch{}
+    try{const j=await one('_ids');if(j)IDS=await idsIn(j);idIndex()}catch{}
+    syncChoices();
     document.querySelectorAll('[data-act=pay]').forEach(b=>b.hidden=!admin&&!OFFLINE);
     if(o){useOrder(o);if(ORD.attr.ids.join()===OLD.join())ORD.attr=freshOrder().attr;list.forEach(relink)}
     if(pc)for(const[k,id]of Object.entries(JSON.parse(pc))){if(lib.local){const b=await lib.doc(id).get();if(b.exists)PIC[k]??={id,url:URL.createObjectURL(b.data())}}else PIC[k]??={id}}
@@ -1621,10 +1625,10 @@ function results(){const rows=found1,okN=ORD.attr.ok;if(!$('rout'))return;rows.s
 // Moves. The names and numbers were read from the game files and the profiles in this library. Real finishers come from two fan sites and were matched to a game move by name.
 let MV=null,mvBusy=null,SP=null;
 // Full move sets, one per wrestler, stored column by column. at(row) gives a reader for one of them.
-const setsIn=()=>SP?Promise.resolve(SP):part('sets.js').then(async m=>{const b=await squeeze(Uint8Array.from(atob(m.Z),c=>c.charCodeAt(0)),'gzip','un'),n=new DataView(b.buffer,b.byteOffset).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(b.subarray(4,4+n))),c=new Uint16Array(b.slice(4+n).buffer),N=h.n.length,off=new Map(),by=new Map();let o=0;for(const[k,l]of h.k){off.set(k,[o,l]);o+=l}h.n.forEach((x,i)=>{for(const k of new Set([nk(x),nk(x.replace(/\(.*?\)|["“][^"”]*["”]/g,' ')),canon(x)]))if(k.length>1){if(!by.has(k))by.set(k,[]);by.get(k).push(i)}});return SP={n:h.n,by,sh:new Set(h.sh),at:i=>({name:h.n[i],g:k=>{const q=off.get(k);return q?Array.from({length:q[1]},(_,j)=>h.d[c[(q[0]+j)*N+i]]):null}})}}).catch(()=>SP={n:[],by:new Map(),sh:new Set(),at:()=>null});
+const setsIn=()=>SP?Promise.resolve(SP):part('sets.js').then(async m=>{const b=await squeeze(Uint8Array.from(atob(m.Z),c=>c.charCodeAt(0)),'gzip','un'),n=new DataView(b.buffer,b.byteOffset).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(b.subarray(4,4+n))),c=new Uint16Array(b.slice(4+n).buffer),N=h.n.length,off=new Map(),by=new Map();let o=0;for(const[k,l]of h.k){off.set(k,[o,l]);o+=l}h.n.forEach((x,i)=>{for(const k of new Set([nk(x),nk(x.replace(/\(.*?\)|["“][^"”]*["”]/g,' ')),canon(x)]))if(k.length>1){if(!by.has(k))by.set(k,[]);by.get(k).push(i)}});return SP={n:h.n,k:h.k,by,sh:new Set(h.sh),at:i=>({name:h.n[i],g:k=>{const q=off.get(k);return q?Array.from({length:q[1]},(_,j)=>h.d[c[(q[0]+j)*N+i]]):null}})}}).catch(()=>SP={n:[],by:new Map(),sh:new Set(),at:()=>null});
 // The set for this wrestler: the same name first, then the version closest in years.
 function packOf(p){if(!SP||p.sample)return null;const y=yearOf(p.name),ks=[nk(p.name),nk(nowName(p.name)||''),nk(wasName(p.name)||''),canon(p.name),whoKey(p.name),whoKey(nowName(p.name)||'')];for(const k of ks){const a=k&&SP.by.get(k);if(!a)continue;const d=i=>{const x=yearOf(SP.n[i]);return x?Math.abs(x-(y||2026)):y&&y<2010?6:0};return SP.at([...a].sort((m,n)=>d(m)-d(n))[0])}return null}
-const PACKED='*pack',hasPack=()=>MINE[PACKED]===undefined?admin:!!MINE[PACKED];
+const PACKED='*pack',hasPack=()=>!!MINE[PACKED];
 const movesIn=()=>MV?Promise.resolve(MV):setsIn().then(()=>movesIn0()),movesIn0=()=>MV?Promise.resolve(MV):mvBusy||=part('moves.js').then(m=>{let n=0;const ids=m.I.map(d=>n+=d),nm=m.N.split('|'),name=new Map(ids.map((k,i)=>[k,nm[i]])),list1=a=>a.map(i=>ids[i]);return MV={name,sl:Object.fromEntries(Object.entries(m.SL).map(([k,a])=>[k,list1(a)])),fin:list1(m.FIN),pk:new Set(list1(m.PK)),pb:new Map(Object.entries(m.PB).map(([a,b])=>[ids[a],ids[b]])),st:new Set(m.ST),k:m.K,sg:m.SG}}).catch(e=>{mvBusy=null;throw e});
 const mvKey=l=>{const i=l.p.indexOf('Moveset');if(i<0||l.p.length<i+4||!l.num||typeof l.p[i+3]!=='number')return'';return String(l.p[i+1]).replace('moves_','')+'/'+l.p[i+2]};
 const mvName=v=>!v?'Empty':v===65535?'None':MV?.name.get(v)||'Move '+v,mvStem=v=>norm((MV?.name.get(v)||'').replace(/\(.*?\)/g,'').trim().replace(/\s+\d+$/,''))||'#'+v;
@@ -1684,7 +1688,7 @@ function mvPlan(p){if(!MV||!mvCould(p))return null;const none1=!hasMoves(p),wron
     if(j<0){if(have<0)now.set(ix.find(free)??ix[ix.length-1],w);continue}if(have===j)continue;const old=now.get(ix[j]);if(have>=0)now.set(ix[have],old||0);else if(old&&old!==65535){const e=ix.slice(0,4).find(free);if(e!==undefined)now.set(e,old)}now.set(ix[j],w)}
   const mine=!start&&hasMoves(p)&&stock(p),set=mine?[]:[...now].filter(([i,v])=>v!==old1.get(i)&&!p.leaves[i].big);return{p,mine,real,start,tw,pk:pk?.name||'',none1,wrong,set,swap:swap.size,full:[f0,s0].map(a=>a.length>0&&!a.includes(0)),f:row('finishers/in_ring'),s:row('signatures/in_ring'),f0:mvGet(p,'finishers/in_ring'),s0:mvGet(p,'signatures/in_ring')}}
 function ownMoves(p,force){const k=packOf(p);if(!k)return;if(!onlyAt(p)&&!force)return;const x=force&&hasMoves(p)?{set:[]}:mvPlan(p);if(force&&hasMoves(p)){for(const[k1,ix]of mvAt(p)){const v=k.g(k1);v&&ix.forEach((i,j)=>{const n=v[j];if(n!==undefined&&(!n||n===65535||MV.name.has(n))&&(hasPack()||!MV.pk.has(n))&&!p.leaves[i].big)n===p.leaves[i].v?p.edits.delete(i):p.edits.set(i,n)})}const y=mvPlan(p);x.set=y&&!y.start?y.set:[]}for(const[i,v]of x?.set||[])v===p.leaves[i].v?p.edits.delete(i):p.edits.set(i,v)}
-const mvList=(a,b)=>a.filter(Boolean).map(v=>b.includes(v)?esc(mvName(v)):`<b>${esc(mvName(v))}</b>`).join(', ')||'none',mvBox=()=>`<label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="mvpk" style="width:24px;min-height:24px;flex:none"${hasPack()?' checked':''}><span>My game has the Ports Pack mod. Untick this to use only moves from the normal game. Ported moves are swapped for the closest normal one.</span></label>`;
+const mvList=(a,b)=>a.filter(Boolean).map(v=>b.includes(v)?esc(mvName(v)):`<b>${esc(mvName(v))}</b>`).join(', ')||'none',mvBox=()=>packChoices();
 const mvDiff=x=>`<div class="chg">${[['Finishers',x.f0,x.f],['Signatures',x.s0,x.s]].map(([l,a,b])=>a.join()===b.join()?`<p><span>${l}</span><span class="soft">stay the same</span></p>`:`<p style="display:block"><span class="soft">${l} now: ${mvList(a,a)}</span><br>${l} after: ${mvList(b,a)}</p>`).join('')}${x.pk?`<p style="display:block">Everything else comes from the ${esc(x.pk)} set in your profile pack.</p>`:''}${x.tw?`<p style="display:block">Everything else is copied from ${esc(x.tw.name)}, who has a full move set.</p>`:''}${x.swap?`<p style="display:block">${x.swap} ported move${x.swap>1?'s are':' is'} swapped for normal game moves.</p>`:''}</div>`;
 const mvSrc='<p class="soft">Real moves were read on December 22 and 23, 2026 from <a href="https://www.thesmackdownhotel.com/roster/" target="_blank" rel="noopener">The SmackDown Hotel</a>, and for today’s AEW and ROH wrestlers from <a href="https://allelitemoves.com/" target="_blank" rel="noopener">allelitemoves.com</a>. Full sets come from the profile pack you sent. I matched real moves to game moves by name, so look at one in the game before you trust them all.</p>';
 // Entries are exact field names in the Tribute export. Never depend on JSON property order.
@@ -1909,15 +1913,15 @@ function tributeOpen(){
   input.tributeDrop=files=>{if(!busy){input.value='';return read(files)}};
 }
 function movesView(){if(!MV){movesIn().then(()=>{if(tab==='moves'&&page==='edit')view()},()=>{$('view').innerHTML='<p>The move names could not be loaded. Reload the page to try again.</p>'});return'<p class="soft">Loading the move names…</p>'}
-  if(cur.fromTable)return'<p>This character is loaded from your DISCOVERY roster. Add their exported JSON profile to edit the full moveset.</p>';if(cur.sample)return'<p>This is only a sample. Open your own profile to see its moves.</p>';if(onlyAt(cur)&&!hasMoves(cur)){const x=mvPlan(cur);return x?`<div class="part"><h3>Their real moves</h3><p>${esc(cur.name)} has no move set of their own here yet. Your profile pack has one.</p>${mvDiff(x)}<div class="row"><button class="go" data-act="mvuse">Use this move set</button></div>${mvBox()}${mvSrc}</div>`:'<p>This file only carries info and attributes. Its moves belong to the wrestler it was made from, and your profile pack has no set for this name. Export them from DISCOVERY to get a file with their own moves.</p>'}if(!hasMoves(cur))return'<p>There are no moves in this file.</p>';
+  if(cur.fromTable&&!hasMoves(cur))return mvBox()+'<p>No matching preset moveset was found. Open an exported profile to supply this character’s moves.</p>';if(cur.sample)return'<p>This is only a sample. Open your own profile to see its moves.</p>';if(onlyAt(cur)&&!hasMoves(cur)){const x=mvPlan(cur);return x?`<div class="part"><h3>Their real moves</h3><p>${esc(cur.name)} has no move set of their own here yet. Your profile pack has one.</p>${mvDiff(x)}<div class="row"><button class="go" data-act="mvuse">Use this move set</button></div>${mvBox()}${mvSrc}</div>`:'<p>This file only carries info and attributes. Its moves belong to the wrestler it was made from, and your profile pack has no set for this name. Export them from DISCOVERY to get a file with their own moves.</p>'}if(!hasMoves(cur))return'<p>There are no moves in this file.</p>';
   const x=mvPlan(cur),mods=mvMods(cur),got=new Set([...x.f0,...x.s0].filter(Boolean).map(mvStem)),at=mvAt(cur),by={};for(const k of at.keys())if(mvCan(k))(by[k.split('/')[0]]??=[]).push(k);const combo=[...at].some(([k,ix])=>/combo/.test(k)&&ix.some(i=>cur.edits.has(i)));
   const row=(k)=>at.get(k).map((i,j)=>{const v=get(i),w=cur.leaves[i].v;return`<div class="mvr${cur.edits.has(i)?' ch':''}"><span>${mvSay(k)}${at.get(k).length>1?' '+(j+1):''}${cur.edits.has(i)?`<small>was ${esc(mvName(w))}</small>`:''}</span><button data-mv="${i}">${esc(mvName(v))}</button></div>`}).join('');
-  return ffCard(cur)+(x.mine?`<p class="soft" style="margin-bottom:12px">${esc(cur.name)} came with the game, so their game moves are left as they are. You can still change any move below.</p>`:`<div class="part" style="margin-bottom:18px"><h3>Their real moves</h3>${x.start?`<p>${x.wrong?`None of ${esc(cur.name)}’s real moves are in this file, so this looks like somebody else’s set.`:`${esc(cur.name)} still has starter moves, the set the game gives an empty slot.`}${x.pk?` Your profile pack has a full set for ${esc(x.pk)}, so I would use that one first.`:''}${x.tw?` ${esc(x.tw.name)} has a full move set, so I would copy that one first.`:''}</p>`:''}${x.real.length?`<div class="chg mvadds">${x.real.map(q=>`<p><span>${esc(q[0])}${q[5]?', signature':''}</span><b>${got.has(mvStem(q[1]))?'Has it':`<button data-act="mvadd" data-k="${q[5]?'signatures':'finishers'}" data-v="${q[1]}">Add ${esc(mvName(q[1]))}${q[4]?', the closest one':''}${MV.pk.has(q[1])?', ported':''}</button>`}</b></p>`).join('')}</div>`:'<p>I found no real move for them that this game has.</p>'}${x.set.length?`${mvDiff(x)}<div class="row"><button class="go" data-act="mvuse">${x.start?'Use their real moves':'Add their real moves'}</button></div>`:x.real.length?`<p>${x.real.every(q=>got.has(mvStem(q[1])))?'Nothing to add: they already have them.':'The slots are full, so nothing is added by itself. Add one above and pick which move it replaces.'}</p>`:''}<div class="row"><button data-act="mvnew" data-k="finishers">Add a finisher</button><button data-act="mvnew" data-k="signatures">Add a signature</button></div>${mods.length?`<p><b>Needs the Ports Pack mod:</b> ${modSay([...new Set(mods.map(m=>mvName(m[1])))],8)}. Without the mod these will not work in the game.</p><div class="row"><button data-act="mvplain">Swap them for normal game moves</button></div>`:''}${mvBox()}${mvSrc}</div>`)+`
+  return mvBox()+ffCard(cur)+(x.mine?`<p class="soft" style="margin-bottom:12px">${esc(cur.name)} came with the game, so their game moves are left as they are. You can still change any move below.</p>`:`<div class="part" style="margin-bottom:18px"><h3>Their real moves</h3>${x.start?`<p>${x.wrong?`None of ${esc(cur.name)}’s real moves are in this file, so this looks like somebody else’s set.`:`${esc(cur.name)} still has starter moves, the set the game gives an empty slot.`}${x.pk?` Your profile pack has a full set for ${esc(x.pk)}, so I would use that one first.`:''}${x.tw?` ${esc(x.tw.name)} has a full move set, so I would copy that one first.`:''}</p>`:''}${x.real.length?`<div class="chg mvadds">${x.real.map(q=>`<p><span>${esc(q[0])}${q[5]?', signature':''}</span><b>${got.has(mvStem(q[1]))?'Has it':`<button data-act="mvadd" data-k="${q[5]?'signatures':'finishers'}" data-v="${q[1]}">Add ${esc(mvName(q[1]))}${q[4]?', the closest one':''}${MV.pk.has(q[1])?', ported':''}</button>`}</b></p>`).join('')}</div>`:'<p>I found no real move for them that this game has.</p>'}${x.set.length?`${mvDiff(x)}<div class="row"><button class="go" data-act="mvuse">${x.start?'Use their real moves':'Add their real moves'}</button></div>`:x.real.length?`<p>${x.real.every(q=>got.has(mvStem(q[1])))?'Nothing to add: they already have them.':'The slots are full, so nothing is added by itself. Add one above and pick which move it replaces.'}</p>`:''}<div class="row"><button data-act="mvnew" data-k="finishers">Add a finisher</button><button data-act="mvnew" data-k="signatures">Add a signature</button></div>${mods.length?`<p><b>Needs the Ports Pack mod:</b> ${modSay([...new Set(mods.map(m=>mvName(m[1])))],8)}. Without the mod these will not work in the game.</p><div class="row"><button data-act="mvplain">Swap them for normal game moves</button></div>`:''}${mvSrc}</div>`)+`
   <label style="margin-bottom:10px">Search for a wrestler to copy<input type="search" id="mvfq" placeholder="Name" autocomplete="off"></label><label style="margin-bottom:14px">Copy every move from<select id="mvfrom">${mvFrom('')}</select></label><button data-act="mvall">Copy their move set</button>
   ${Object.keys(MVG).filter(g=>by[g]).map(g=>`<details class="mvg" data-mg="${g}"${/finishers|signatures/.test(g)||mvOpen.has(g)?' open':''}><summary>${MVG[g]}</summary><div class="grid">${by[g].map(row).join('')}</div></details>`).join('')}<p class="soft">Combos are one linked set${combo?', copied from another wrestler':''}. They only change when you copy every move from somebody.</p>`}
 const mvOpen=new Set();$('view').addEventListener('toggle',e=>{const g=e.target.dataset?.mg;if(g)e.target.open?mvOpen.add(g):mvOpen.delete(g)},true);
 $('view').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b)mvPick(+b.dataset.mv)});
-document.addEventListener('change',e=>{if(e.target.id!=='mvpk')return;MINE[PACKED]=e.target.checked?1:0;saveMine();if($('dlg').open&&$('mvout')){const ps=mvPs;mvUi(ps)}else view()});
+document.addEventListener('change',e=>{if(e.target.matches?.('[data-pack]'))changePacks(e.target).catch(()=>say('Couldn’t update the pack settings. Please retry.'))});
 // The picker only offers moves that profiles from this game use in that kind of slot.
 function mvPick(i){const l=cur.leaves[i],k=mvKey(l),now=get(i),deep=/^(finishers|signatures)\/in_ring/.test(k),base1=[...new Set([...(MV.sl[k]||[]),...(deep?MV.fin:[])])].filter(v=>hasPack()||!MV.pk.has(v)||v===now),mine=deep?mvReal(cur).map(x=>x[1]):[];
   dialog(`<h2>${mvLab(l)}</h2><p>Now: <b>${esc(mvName(now))}</b></p><input type="search" id="mvq" placeholder="Search a move" aria-label="Search a move" autocomplete="off"><div id="mvl" class="mvl"></div><p class="soft" id="mvn" role="status"></p>${mvBox()}<div class="row">${(MV.sl[k]||[]).length&&(deep||l.v===0||/other|rumble|springboard|taunts|ladder|enders/.test(k))?`<button data-act="mvset" data-i="${i}" data-v="0">Leave this slot empty</button>`:''}${cur.edits.has(i)?`<button data-act="mvset" data-i="${i}" data-v="${l.v}">Back to ${esc(mvName(l.v))}</button>`:''}${closeB}</div>`);
@@ -1939,7 +1943,7 @@ $('dlg').addEventListener('change',e=>{if(e.target.id==='mvallb'){for(const x of
 const FFAL={claudiocastagnolli:['claudiocastagnoli'],youngbucks:['mattjackson','nickjackson'],trent:['trentberetta','trent'],taymelo:['taymelo','tayconti'],paulwight:['paulwight','bigshow'],bryandanielson:['bryandanielson','danielbryan'],brodielee:['brodielee','mrbrodielee'],penta:['penta','pentaelzeromiedo','pentaelzerom'],rickystarks:['rickystarks','rickysaints'],powerhousehobbs:['powerhousehobbs','roycekeys'],ftr:['daxharwood','cashwheeler'],thebunny:['thebunny','bunny']},FFSLOT=['taunts/to_crowd_standing','taunts/to_opponent_standing_to_standing','taunts/to_opponent_standing_to_ground','taunts/wake_up'];
 let FFM=null;const ffKey=n=>nk(String(n).replace(/[\u2019']\s?\d\d\b/g,'').replace(/\(.*?\)|\[.*?\]/g,''));
 const ffMap=()=>{if(FFM)return FFM;FFM=new Map();for(const[v,n]of MV.name){const m=/^(.+?) \d+ (?:\(AEW FF\)|\[Terminator Taunt\] \(FF\))$/.exec(n);if(!m)continue;const k=nk(m[1]);for(const w of FFAL[k]||[k]){if(!FFM.has(w))FFM.set(w,[]);FFM.get(w).push([v,n])}}for(const a of FFM.values())a.sort((x,y)=>x[1].localeCompare(y[1],'en',{numeric:true}));return FFM};
-const ffFor=p=>!MV||p.sample?[]:ffMap().get(ffKey(p.name))||[];
+const ffFor=p=>!hasTaunts()||!MV||p.sample?[]:ffMap().get(ffKey(p.name))||[];
 // Fills the crowd and opponent standing slots with them, in order. Extra ones go to the grounded and wake up slots.
 const ffPlan=p=>{const all=ffFor(p),set=[];if(!all.length)return set;const at=mvAt(p),put1=(k,list)=>(at.get(k)||[]).forEach((i,j)=>{if(list[j]&&(p.edits.get(i)??p.leaves[i].v)!==list[j][0])set.push([i,list[j][0]])}),room=(at.get(FFSLOT[0])||[]).length||4,crowd=all.filter(x=>!x[1].includes('Terminator'));
 put1(FFSLOT[0],crowd.slice(0,room));put1(FFSLOT[1],all.slice(0,room));if(all.length>room){put1(FFSLOT[2],all.slice(room,room*2));put1(FFSLOT[3],all.slice(room*2))}return set};
@@ -1947,7 +1951,7 @@ const ffHas=p=>mvAt(p).has(FFSLOT[0]);
 const ffCard=p=>{const a=ffFor(p);if(!a.length||!ffHas(p))return'';const set=ffPlan(p);return`<div class="part" style="margin-bottom:18px"><h3>Their Fight Forever taunts</h3><p>${a.map(x=>esc(x[1].replace(/ \((AEW )?FF\)$/,''))).join(', ')}</p>${set.length?`<p class="soft">They go in the crowd and opponent standing slots, replacing what is there. They only work in a game with the taunt pack. When you download, you can choose the regular taunts instead.</p><div class="row"><button class="go" data-act="ffone">Give them these taunts</button></div>`:'<p class="soft">They have these.</p>'}</div>`};
 let ffPs=[];const ffBlock=ps=>{const hit=ps.filter(q=>ffHas(q)&&ffPlan(q).length);ffPs=hit;return hit.length?`<div class="part"><h3>Their Fight Forever taunts</h3><p>${hit.length>1?`${hit.length} of these wrestlers have their own`:`${esc(hit[0].name)} has their own`}. Untick anyone you want left alone. They only work in a game with the taunt pack.</p><div style="max-height:220px;overflow:auto">${hit.map((q,i)=>`<label class="row" style="flex-wrap:nowrap"><input type="checkbox" data-ffx="${i}" checked style="width:24px;min-height:24px;flex:none"><span>${esc(q.name)} <span class="soft">(${ffFor(q).length})</span></span></label>`).join('')}</div><div class="row" id="ffgo"><button class="go" data-act="ffall">Give the ticked ones their taunts</button></div></div>`:''};
 function ffGo(){const on=[...document.querySelectorAll('[data-ffx]')].filter(x=>x.checked).map(x=>ffPs[+x.dataset.ffx]),rows=[];for(const q of on){as(q,()=>{const b=state();mark();for(const[i,v]of ffPlan(q))v===q.leaves[i].v?q.edits.delete(i):q.edits.set(i,v);q.dirty=true;if(state()===b)q.hist.pop();else rows.push([q,b,state()])})}if(!rows.length)return void($('terr').textContent='Nobody is ticked.');batch=rows;auto();draw();$('ffgo').innerHTML=`<p><b>Taunts added for ${rows.length>1?`${rows.length} wrestlers`:esc(rows[0][0].name)}.</b></p>`;$('bundo').hidden=false;say(`Fight Forever taunts added for ${rows.length}. Undo takes it back.`)}
-const ffId=v=>!!v&&/\(AEW FF\)$/.test(MV?.name.get(v)||'');
+const ffId=v=>!!v&&/(?:\(AEW FF\)|\[Terminator Taunt\] \(FF\))$/.test(MV?.name.get(v)||'');
 const ffPlain=p=>{const out=new Map();if(!MV||p.sample)return out;for(const[k,ix]of mvAt(p))if(k.startsWith('taunts/'))for(const i of ix){const v=p.edits.get(i)??p.leaves[i].v,o=p.leaves[i].v;if(ffId(v))out.set(i,ffId(o)?0:o)}return out};
 const ffNote=(n,who)=>`<div class="note"><b>${who} Fight Forever taunts</b><span>If you don’t have the Fight Forever taunt pack, these will not work. You can download with the regular taunts from the original file instead.</span><div class="row"><button data-act="${n}">Download without Fight Forever</button></div></div>`,ffDone=n=>`<div class="note"><b>Made for a game without the Fight Forever pack</b><span>${n} taunt slot${n>1?'s are':' is'} back to the regular taunts in this download only. The wrestler here keeps theirs.</span></div>`;
 function mvGo(){const rows=[];for(const x of mvRows){if(x.skip)continue;as(x.p,()=>{const b=state();mark();for(const[i,v]of x.set)v===x.p.leaves[i].v?x.p.edits.delete(i):x.p.edits.set(i,v);x.p.dirty=true;if(state()===b)x.p.hist.pop();else rows.push([x.p,b,state()])})}if(!rows.length)return void($('terr').textContent='Nobody is ticked.');batch=rows;mvRows=[];auto();draw();
@@ -1957,8 +1961,144 @@ function mass(what,fn){const rows=[];let skip=0;for(const p of picked())as(p,()=
 $('brandpick').onchange=()=>{const b=$('brandpick').value;if(!b)return;cur.brand=b===autoBrand(cur)?'':b;cur.dirty=true;draw();auto();say(`${cur.name} is now under ${b}.`)};
 $('mvb').onclick=()=>mvUi(picked());
 // Read only DISCOVERY lookup files. Validate the set before replacing any saved data.
-// A DISCOVERY roster is enough to edit Info. Never borrow moves, motion or attire from another profile.
-async function tableCard([id,name,hex,f],key){
+// The public roster supplies names and stats only. Its slot numbers belong to a different installation.
+let starterRows;
+async function starterRoster(){
+  if(!starterRows)starterRows=part('ids.js').then(({T})=>T.map(([,name,hex,info])=>[0,name,hex,info])).catch(()=>{starterRows=null;return []});
+  return starterRows;
+}
+const linkName=n=>String(n).normalize('NFKC').replace(/[’‘]/g,"'").trim().replace(/\s+/g,' ').toUpperCase();
+function mediaLookup(music,graphics){
+  const index=(rows,name)=>{
+    const by=new Map();
+    for(const row of rows){
+      const k=linkName(row[name]);
+      if(k)by.set(k,by.has(k)?null:row);
+    }
+    return n=>{
+      const k=linkName(n);
+      return by.has(k)?by.get(k):!yearOf(n)&&by.get(k+" '26");
+    };
+  };
+  const song=index(music||[],1),video=index(graphics?.t||[],0);
+  return name=>{
+    const a=song(name),g=video(name),motion={};
+    if(a)motion.entrance_music=a[0];
+    if(g)GFK.forEach((key,i)=>{if(g[i+1])motion[key]=g[i+1]});
+    return Object.keys(motion).length?motion:null;
+  };
+}
+function movieRows(bytes,sdb){
+  const data=JSON.parse(new TextDecoder().decode(bytes)),entries=data.registry||data.movie_def?.data;
+  if(!Array.isArray(entries))throw Error();
+  const types=['Titantron','Banner','Stage','Apron','Barricade'],sets=new Map(),n={};
+  for(const r of entries){
+    const j=types.indexOf(r?.type);
+    if(j<0||!Number.isSafeInteger(r.id)||r.id<=0||!r.sdb_id)continue;
+    const name=sdb(r.sdb_id);
+    if(!name||idBlank.test(name))continue;
+    const key=r.sdb_id;
+    if(!sets.has(key))sets.set(key,[name,0,0,0,0,0]);
+    const set=sets.get(key);
+    if(!set[j+1])set[j+1]=r.id;
+    if(j===0)n[r.id]=name;
+  }
+  return {t:[...sets.values()].filter(r=>r[1]),n,g:[]};
+}
+async function saveGraphics(){
+  try{
+    const z=b64(await squeeze(new TextEncoder().encode(JSON.stringify(GFX)),'gzip'));
+    await lib?.doc('_gfx').set({json:JSON.stringify({z})});
+    return !!lib;
+  }catch{return false}
+}
+const TAUNTS='*taunts',hasTaunts=()=>!!MINE[TAUNTS];
+function packChoices(){
+  return `<fieldset class="packs"><legend>Installed packs</legend>
+    <label><input type="checkbox" data-pack="ports" ${hasPack()?'checked':''}> Ports Pack</label>
+    <label><input type="checkbox" data-pack="taunts" ${hasTaunts()?'checked':''}> Fight Forever Taunt Pack</label>
+    <p class="soft">Tick only the packs installed in your game. These settings apply to the editor’s presets. Your own files and manual edits stay intact.</p></fieldset>`;
+}
+function syncChoices(){
+  for(const c of document.querySelectorAll('[data-pack]'))c.checked=c.dataset.pack==='ports'?hasPack():hasTaunts();
+}
+// Read the existing site moveset library by field, never by a game ID from another computer.
+function siteMoves(name){
+  const p={name},set=packOf(p);
+  if(!set||!MV||!SP.k)return null;
+  const out={};
+  for(const [key] of SP.k){
+    const [group,slot]=key.split('/'),values=set.g(key);
+    if(!values)continue;
+    (out['moves_'+group]??={})[slot]=values.map(v=>{
+      if(!v||v===65535||/chain/.test(key))return v;
+      if(ffId(v)&&!hasTaunts())return 0;
+      if(!hasPack()&&MV.pk.has(v)){
+        const alt=MV.pb.get(v);
+        return alt&&!MV.pk.has(alt)&&!ffId(alt)?alt:0;
+      }
+      return v;
+    });
+  }
+  if(hasPack()){
+    for(const [,id,,,,signature] of mvReal(p)){
+      if(!MV.pk.has(id))continue;
+      const slots=(signature?out.moves_signatures:out.moves_finishers)?.in_ring;
+      if(!slots||slots.includes(id))continue;
+      const base=MV.pb.get(id);
+      let i=base?slots.indexOf(base):-1;
+      if(i<0)i=slots.findIndex(v=>!v||v===65535);
+      if(i>=0)slots[i]=id;
+    }
+  }
+  const ff=ffFor(p);
+  if(ff.length&&out.moves_taunts){
+    const slots=FFSLOT.map(k=>out.moves_taunts[k.split('/')[1]]||[]),room=slots[0].length;
+    const fills=[ff.filter(x=>!x[1].includes('Terminator')),ff,ff.slice(room),ff.slice(room*2)];
+    slots.forEach((a,k)=>a.forEach((v,j)=>{if(fills[k][j])a[j]=fills[k][j][0]}));
+  }
+  return out;
+}
+function refreshPackDefaults(p){
+  if(!p.fromTable||!hasMoves(p))return;
+  const moves=siteMoves(p.name);
+  if(!moves)return;
+  const patch=new Map();
+  for(const [k,ix] of mvAt(p)){
+    const [g,s]=k.split('/'),a=moves['moves_'+g]?.[s];
+    if(!a||a.length!==ix.length)continue;
+    ix.forEach((i,j)=>{if(a[j]!=null&&p.leaves[i].v!==a[j])patch.set(i,a[j])});
+  }
+  if(!patch.size)return;
+  // Same fields and indices. Only the defaults change, so edits and undo history still address the same slots.
+  const text=splice(p.text,p.leaves,patch);
+  p.text=text;p.bytes=new TextEncoder().encode(text);p.orig=b64(p.bytes);p.leaves=scan(text);
+}
+let packRevision=0;
+async function changePacks(input){
+  const key=input.dataset.pack==='ports'?PACKED:TAUNTS;
+  const value=input.checked?1:0;
+  if(!LIBDONE)await libraryReady;
+  MINE[key]=value;
+  syncChoices();
+  const version=++packRevision;
+  await saveMine();
+  if(version!==packRevision)return;
+  const cards=list.filter(p=>p.fromTable&&hasMoves(p));
+  const first=cur;
+  if(first?.fromTable)refreshPackDefaults(first);
+  if(page==='edit')view();
+  for(let i=0;i<cards.length;i++){
+    if(version!==packRevision)return;
+    if(cards[i]!==first)refreshPackDefaults(cards[i]);
+    if(i%50===49)await new Promise(r=>setTimeout(r,0));
+  }
+  if($('dlg').open&&$('mvout'))mvUi(mvPs);
+  if(page==='edit'&&cur!==first)view();
+  say('Pack choices updated. Your own edits are unchanged.');
+}
+
+async function tableCard([id,name,hex,f],key,media=mediaLookup(MUS.t,GFX)){
   const Info={wrestler_id:id},Names={'name:fullname_sdb':name};
   if(hex){
     if(!/^[0-9a-f]{48}$/i.test(hex))throw Error('Invalid attributes for game ID '+id+'.');
@@ -1972,8 +2112,9 @@ async function tableCard([id,name,hex,f],key){
     });
   }
   // Keep the full 64-bit animation ID as an integer token, without rounding through Number.
-  const json=JSON.stringify({Type:0,Data:{Info,Meta:{Names}}}).replace(/"animation_set":"(\d+)"/,'"animation_set":$1');
-  const file=name.replace(/[\\/:*?"<>|]/g,'_')+' - '+id+' (info only).json';
+  const Motion=id?media(name):null,Moveset=siteMoves(name);
+  const json=JSON.stringify({Type:0,Data:{Info,Meta:{Names},...(Motion?{Motion}:{}),...(Moveset?{Moveset}:{})}}).replace(/"animation_set":"(\d+)"/,'"animation_set":$1');
+  const file=name.replace(/[\\/:*?"<>|]/g,'_')+(id?' - '+id:'')+'.json';
   const p=await make({bytes:new TextEncoder().encode(json),file,name,id:key,named:true,fromTable:true,saved:true});
   if(!p||hex&&!p.boxes.some(x=>x.sec==='attr'))throw Error('Couldn’t open game ID '+id+'.');
   p.derived=true;
@@ -1983,32 +2124,55 @@ const rosterCard=p=>p.rosterId!=null;
 const cleanTable=p=>p.derived&&!p.dirty&&!p.edits.size&&!p.hist.length&&!p.seq.length;
 // Match each slot once. A full profile or a saved edit takes precedence over a fresh table card.
 // A shared name alone must never collapse distinct IDs or alternate versions.
-async function prepareRoster(rows,confirmed,progress){
+async function prepareRoster(rows,confirmed,progress,media=mediaLookup(MUS.t,GFX),omitted=[]){
+  const [defaults]=await Promise.all([starterRoster(),movesIn().catch(()=>null)]);
   const slots=new Map(),names=new Map(),matches=new Map(),used=new Set(),added=[];
   for(const row of rows){
     const [id,n]=row;
     if(slots.has(id))throw Error('Duplicate game ID '+id+' in this roster.');
     slots.set(id,row);
-    const k=nk(n);names.set(k,names.has(k)?null:id);
+    const k=linkName(n);names.set(k,names.has(k)?null:id);
   }
   const keep=list.filter(p=>!p.sample&&!cleanTable(p)),pool=[...keep,...HID.map(x=>x[0])];
-  const keys=new Set(pool.map(p=>p.id));
+  const keys=new Set(pool.map(p=>p.id)),replaced=new Map();
   const match=(id,p)=>{
     if(id==null||!slots.has(id)||matches.has(id)||used.has(p))return;
     matches.set(id,p);used.add(p);
   };
-  for(const p of pool)if(!p.added&&wid(p)>0)match(wid(p),p);
-  for(const p of pool)if(!used.has(p)&&(p.added||!(wid(p)>0))){
-    const k=nk(p.name);
-    match(confirmed[k]??names.get(k),p);
+  for(const p of pool){
+    const id=wid(p);
+    if(!p.added&&id>0&&(!p.fromTable||linkName(slots.get(id)?.[1])===linkName(p.name)))match(id,p);
+  }
+  for(const p of pool)if(!used.has(p)&&(p.fromTable||p.added||!(wid(p)>0))){
+    match(confirmed[nk(p.name)]??names.get(linkName(p.name)),p);
+  }
+  function carry(p,prior){
+    const index=new Map(p.leaves.map((l,i)=>[keyOf(l),i]));
+    const remap=edits=>{
+      const out=[];
+      for(const [i,v] of edits){
+        const l=prior.leaves[i],j=index.get(keyOf(l));
+        if(l.p.at(-1)==='wrestler_id')continue;
+        if(j==null)throw Error('An edited field is missing for '+prior.name+'. Keep your current profile and export it first.');
+        out.push([j,v]);
+      }
+      return out;
+    };
+    const history=items=>items.map(s=>{const a=JSON.parse(s);a[0]=remap(a[0]);return JSON.stringify(a)});
+    for(const k of ['brand','girl','no','snaps','off','seq','saved','dirty','wok','fok','scale1','noai'])p[k]=prior[k];
+    p.derived=false;p.edits=new Map(remap(prior.edits));p.hist=history(prior.hist);p.fut=history(prior.fut);
+    replaced.set(prior,p);
+    return p;
   }
   let n=0;
   for(const [id,row] of slots){
-    if(!matches.has(id)){
-      let key='discovery-'+id;
-      if(keys.has(key))key=uid();
-      const card=await tableCard(row,key);
-      match(id,card);added.push(card);
+    const prev=matches.get(id);
+    if(!prev||prev.fromTable){
+      let key=prev?.id||'discovery-'+id;
+      if(!prev&&keys.has(key))key=uid();
+      const card=await tableCard(row,key,media);
+      if(prev)matches.set(id,carry(card,prev));
+      else{match(id,card);added.push(card)}
     }
     if(++n%100===0){
       progress?.(n,slots.size);
@@ -2016,13 +2180,31 @@ async function prepareRoster(rows,confirmed,progress){
     }
   }
   if(matches.size!==slots.size)throw Error('Couldn’t match every character in the roster.');
-  return {matches,keep,added,used};
+  // Reconcile names one-to-one. Two editions with the same name still get separate cards.
+  const covered=new Map(),removed=new Set(IDS.removedStarters||[]);
+  const cover=name=>{const k=linkName(name);covered.set(k,(covered.get(k)||0)+1)};
+  for(const row of [...rows,...omitted])cover(row[1]);
+  for(const p of pool)if(!used.has(p)){
+    cover(p.name);
+    if(p.fromTable&&wid(p)>0){
+      const copy=await make({id:p.id,name:p.name,file:p.name+'.json',fromTable:true,bytes:await build(p,new Map([[infoAt(p,'wrestler_id'),0]]))});
+      carry(copy,p);
+    }
+  }
+  for(let i=0;i<defaults.length;i++){
+    const row=defaults[i],k=linkName(row[1]),key='starter-'+i;
+    if(covered.get(k)){covered.set(k,covered.get(k)-1);continue}
+    if(keys.has(key)||removed.has(key))continue;
+    added.push(await tableCard(row,key,media));
+    if(++n%100===0)await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  return {matches,keep:keep.map(p=>replaced.get(p)||p),added,used,replaced};
 }
-function installRoster({matches,keep,added,used}){
+function installRoster({matches,keep,added,used,replaced}){
   const previous=cur;
-  const recovered=HID.filter(([p])=>used.has(p)).map(([p])=>p);
+  const recovered=HID.filter(([p])=>used.has(p)).map(([p])=>replaced.get(p)||p);
   HID=HID.filter(([p])=>!used.has(p));
-  for(const p of keep)delete p.rosterId;
+  for(const p of [...keep,...recovered])delete p.rosterId;
   for(const [id,p] of matches)p.rosterId=id;
   list=[...keep,...recovered,...added];
   cur=list.find(p=>p.id===previous?.id)||list[0];
@@ -2032,13 +2214,19 @@ function installRoster({matches,keep,added,used}){
   picReset();
 }
 async function restoreRoster(){
-  if(!IDS.at||IDS.roster===false||!IDS.t.some(x=>x[2]||x[3]))return;
+  if(IDS.roster===false)return;
   const excluded=new Set(IDS.excluded||[]),rows=IDS.t.filter(x=>!excluded.has(x[0]));
-  if(rows.length)installRoster(await prepareRoster(rows,IDS.ok));
+  const next=await prepareRoster(rows,IDS.ok,null,mediaLookup(MUS.t,GFX),IDS.t.filter(x=>excluded.has(x[0])));
+  if(next.keep.length||next.added.length||next.matches.size)installRoster(next);
 }
 function excludeCards(ps){
   const ids=ps.filter(rosterCard).map(p=>p.rosterId);
-  if(ids.length){IDS.excluded=[...new Set([...(IDS.excluded||[]),...ids])];saveIds()}
+  const removed=ps.filter(p=>p.fromTable&&!rosterCard(p)).map(p=>p.id);
+  if(ids.length||removed.length){
+    IDS.excluded=[...new Set([...(IDS.excluded||[]),...ids])];
+    IDS.removedStarters=[...new Set([...(IDS.removedStarters||[]),...removed])];
+    saveIds();
+  }
 }
 function showRoster(){
   $('rq').value=$('tq').value=$('brandshow').value=ING='';
@@ -2046,7 +2234,7 @@ function showRoster(){
   go('home');
 }
 
-const dataNames={sdb:'ENG.sdb',tab:'CharProfileTable.jsfb',mov:'CharMoveSetDataTable.jsfb',music:'MusicList.json'};
+const dataNames={sdb:'ENG.sdb',tab:'CharProfileTable.jsfb',mov:'CharMoveSetDataTable.jsfb',music:'MusicList.json',movies:'MovieRegistry.json',movieData:'MovieDataTable.json'};
 const dataKey=f=>Object.keys(dataNames).find(k=>dataNames[k].toLowerCase()===f.name.toLowerCase());
 let libraryLoaded;
 const libraryReady=new Promise(resolve=>{libraryLoaded=resolve});
@@ -2062,9 +2250,11 @@ async function readDiscovery(files){
   const sdb=(await read('sdb',readText)).value;
   const mov=files.mov?(await read('mov',readMoves)).value:null;
   const music=files.music?(await read('music',musicRows)).value:null;
+  const source=files.movies?'movies':files.movieData?'movieData':'';
+  const graphics=source?(await read(source,b=>movieRows(b,sdb))).value:null;
   const t=namedRows(rows,sdb,mov);
   if(!t.length)throw Error('No names matched. Choose ENG.sdb and CharProfileTable.jsfb from the same DISCOVERY folder.');
-  return {table:{b,rows,name:files.tab.name},t,mov,music};
+  return {table:{b,rows,name:files.tab.name},t,mov,music,graphics};
 }
 function bindDiscovery(){
   const dir=$('dataDir'),pick=$('dataPick'),folder=$('dataFolder'),individual=$('dataFiles');
@@ -2091,7 +2281,7 @@ function bindDiscovery(){
     Object.assign(pending,found);
     const missing=['tab','sdb'].filter(k=>!pending[k]);
     if(missing.length)return note('Found '+Object.keys(pending).map(k=>dataNames[k]).join(', ')+'. Still need '+missing.map(k=>dataNames[k]).join(' and ')+'. Choose more files or select the full discovery_data folder.',true);
-    busy=folder.disabled=individual.disabled=true;
+    busy=folder.disabled=individual.disabled=true;document.querySelectorAll('[data-pack]').forEach(c=>c.disabled=true);
     note(LIBDONE?'Reading DISCOVERY files…':'Waiting for your saved library…');
     let result,timer;
     try{
@@ -2103,22 +2293,23 @@ function bindDiscovery(){
       result=await readDiscovery(pending);
       if(!active())return;
       note('Opening characters…');
-      result.roster=await prepareRoster(result.t,IDS.ok,(n,total)=>note('Opening '+n+' of '+total+' characters…'));
+      result.roster=await prepareRoster(result.t,IDS.ok,(n,total)=>note('Opening '+n+' of '+total+' characters…'),mediaLookup(result.music,result.graphics));
     }catch(e){return note((e.message||'Couldn’t read those files.')+' Nothing changed.',true)}
-    finally{clearTimeout(timer);busy=folder.disabled=individual.disabled=false}
+    finally{clearTimeout(timer);busy=folder.disabled=individual.disabled=false;document.querySelectorAll('[data-pack]').forEach(c=>c.disabled=false)}
     if(!active())return;
-    const {table,t,mov,music}=result;
+    const {table,t,mov,music,graphics}=result;
     complete=true;TAB=table;idRaw={};const saving=[applyIds(t)];installRoster(result.roster);
     if(music){MUS={t:music,at:Date.now()};musIndex();saving.push(saveMus())}
+    if(graphics){GFX=graphics;gfxIndex();saving.push(saveGraphics())}
     const message='Loaded '+t.length.toLocaleString()+' characters into the editor. '+
       (mov?'Paybacks included.':'Add CharMoveSetDataTable.jsfb for paybacks.')+
-      (music?' Loaded '+music.length.toLocaleString()+' songs.':'');
+      (music?' Loaded '+music.length.toLocaleString()+' songs.':'')+(graphics?' Found '+graphics.t.length.toLocaleString()+' GFX sets.':'');
     busy=folder.disabled=individual.disabled=true;
     try{
       showRoster();
       const ok=(await Promise.all(saving)).every(Boolean);
       const summary=message+(ok?'':' Storage is unavailable. You may need to select the folder again next time.');
-      if(active()){note(summary,!ok);next.hidden=false}
+      if(active()){note(summary,!ok);$('dataReview').hidden=false;next.hidden=false}
       say(summary);
     }finally{busy=folder.disabled=individual.disabled=false}
   };
@@ -2139,20 +2330,21 @@ function bindDiscovery(){
   libraryReady.then(()=>{
     if(!active()||busy||status.textContent)return;
     const count=list.filter(rosterCard).length;
-    if(count){note(count.toLocaleString()+' DISCOVERY characters ready from your saved roster.');next.hidden=false}
+    if(count){note(count.toLocaleString()+' DISCOVERY characters ready from your saved roster.');next.hidden=false}else if(list.some(p=>p.fromTable)){note('Starter roster ready. ID 0 means the character is not linked to your game yet.');$('dataReview').hidden=true;next.hidden=false}
   });
   dlg.addEventListener('close',()=>{pending={}}, {once:true});
 }
 function hasPreviousRoster(){try{return localStorage.getItem('libprev')!==null}catch{return false}}
 const guide=()=>`<h2 id="guideStart" tabindex="-1">Start here: step by step</h2><ol id="guideSteps">
-<li><b>Connect DISCOVERY.</b> Choose <b>discovery_data</b>, the folder that contains <b>Roster</b> and <b>Sdb</b>. Every named game ID opens as an editable character. If your browser says “Upload,” your files still stay on this device.
+<li><b>Link your game.</b> Characters start at <b>ID 0</b>. Choose <b>discovery_data</b> to match them to your own game IDs. Unmatched characters stay at 0. Your files stay on this device.
 <div class="row"><button type="button" class="go" id="dataFolder" data-folder="1">Choose DISCOVERY data folder</button><button type="button" id="dataFiles">Choose individual files</button></div>
 <input id="dataDir" type="file" webkitdirectory multiple hidden aria-label="DISCOVERY data folder">
 <input id="dataPick" type="file" multiple accept=".sdb,.jsfb,.json" hidden aria-label="DISCOVERY data files">
+${packChoices()}
 <p id="dataStatus" role="status" aria-live="polite"></p>
 <div class="row" id="dataNext" hidden><button type="button" id="dataContinue" class="go">Continue to editor</button><button type="button" id="dataReview">Review game IDs</button></div>
 <p class="soft">You can also choose or drop <b>Roster/CharProfileTable.jsfb</b> and <b>Sdb/ENG.sdb</b> one at a time. Include <b>Roster/CharMoveSetDataTable.jsfb</b> for paybacks.</p></li>
-<li><b>Music is optional.</b> The folder picker reads <b>Audio/MusicList.json</b> when available. You can add it separately to match themes by name.</li>
+<li><b>Music and GFX.</b> The editor matches names in <b>Audio/MusicList.json</b> and <b>Movies/MovieRegistry.json</b> when available. Check the suggested theme and graphics before exporting.</li>
 <li><b>Open a wrestler</b> by tapping their card. The search box at the top finds anyone.</li>
 <li><b>Change attributes.</b> Set a level, or tap a bar to change one number. Red is what you added, and the changes are listed under the bars.</li>
 <li><b>Gallery.</b> On a wrestler’s page, add your own pictures, tap one to make it the background, and see where they have wrestled.</li>
@@ -2187,7 +2379,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest?.('[data-fr
   if(t.dataset.back){localStorage.setItem('libn',localStorage.getItem('libprev')||'');localStorage.setItem('libprev',now);return location.reload()}
   if(!confirm('Start fresh? You get an empty roster to fill again. Your current one is set aside, not deleted, and you can bring it back.'))return;
   try{const open=n=>new Promise((ok,no)=>{const q=indexedDB.open('tuner'+n,1);q.onupgradeneeded=()=>q.result.createObjectStore('d');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}),next=String(Date.now()),a=await open(now),b=await open(next);
-    for(const k of['_pics','_ids','_music','_gfx']){const v=await galReq(a.transaction('d').objectStore('d').get(k));if(k==='_ids'&&v?.json){const ids=await idsIn(v.json);v.json=JSON.stringify({...ids,roster:false})}if(v!==undefined)await galReq(b.transaction('d','readwrite').objectStore('d').put(v,k))}
+    for(const k of['_pics','_ids','_music','_gfx']){let v=await galReq(a.transaction('d').objectStore('d').get(k));if(k==='_ids'&&!v)v={json:JSON.stringify({t:[],ok:{},at:0,roster:false})};if(k==='_ids'&&v?.json){const ids=await idsIn(v.json);v.json=JSON.stringify({...ids,roster:false})}if(v!==undefined)await galReq(b.transaction('d','readwrite').objectStore('d').put(v,k))}
     a.close();b.close();localStorage.setItem('libprev',now);localStorage.setItem('libn',next);localStorage.removeItem('guide');location.reload()}catch{alert('This browser would not start a new roster. Nothing was changed.')}});
 $('help').onclick=()=>{
   dialog(`${guide()}<h2>Import a profile with DISCOVERY</h2>${IMPORT}<h2>Copy a Tribute moveset</h2><p>Open a wrestler, choose Moves → Moveset Mover, then select a moveset. Check the proposed changes and apply them together, or download a separate copy. AI sequences can be viewed on their own tab when present.</p><h2>Move or back up your library</h2><p>One file with every wrestler, your edits and your renders. Open it in the offline copy, or here, with Add wrestlers.</p><div class="row"><button data-act="backup">Download a backup</button>${closeB}</div>`);
@@ -2240,7 +2432,7 @@ const ACT={
  music:()=>musUi(),muspick:()=>$('musf').click(),musset:()=>musSet(),mustick:b=>{for(const c of b.closest('details').querySelectorAll('[data-mr]'))c.checked=!!b.dataset.on},cmp:()=>cmpUi(),musone:()=>musOne(),cursong:()=>{const k=curSongFor(cur);if(!k)return;mark();put(musAt(cur),k.o.i);auto();draw();say(`${cur.name}’s theme is ${musT(k.o.i)} now. Undo takes it back.`)},mususe:b=>{mark();put(musAt(cur),+b.dataset.i);auto();$('dlg').close();draw();say(`${cur.name}’s theme is ${musSay(cur)} now. Undo takes it back.`)},
  swap:()=>{const o=MINE['*cut']||(MINE['*cut']={}),n=norm(cur.name);if(o[n])delete o[n];else o[n]=1;saveMine();draw()},
  pown:()=>{MINE[norm(cur.name)]='me';saveMine();picReset();$('dlg').close();draw();say('Your own render is back.')},papp:()=>{MINE[norm(cur.name)]='app';saveMine();picReset();$('dlg').close();draw();say('Using the app’s picture.')},
- idpick:()=>$('idf').click(),tabui:()=>tabUi(),tabgo:()=>tabGo(),idsback:()=>idsUi(),idfiles:()=>idFiles(),idyes:()=>{let n=0;document.querySelectorAll('[data-may]').forEach(c=>{if(c.checked){const x=idMay[+c.dataset.may];IDS.ok[nk(x[0].name)]=x[1];n++}});if(!n)return $('idm').textContent='Nothing is ticked.';saveIds();home();idsUi(`${n} matched.`)},
+ idpick:()=>$('idf').click(),tabui:()=>tabUi(),tabgo:()=>tabGo(),idsback:()=>idsUi(),idfiles:()=>idFiles(),idyes:async()=>{let n=0;document.querySelectorAll('[data-may]').forEach(c=>{if(c.checked){const x=idMay[+c.dataset.may];IDS.ok[nk(x[0].name)]=x[1];n++}});if(!n)return $('idm').textContent='Nothing is ticked.';saveIds();await restoreRoster();home();idsUi(`${n} matched.`)},
  idcsv:async()=>{const c=t=>`"${String(t).replace(/"/g,'""')}"`,own=new Map();for(const p of list)if(!p.sample)for(const g of gidOf(p))if(!own.has(g))own.set(g,p.name);const m=await give('game-ids.csv',new TextEncoder().encode('\ufeffID,Name in the game,In your files as\r\n'+IDS.t.filter(x=>!/\((TRIBAL CHIEF|BLOODLINE SUIT|[^)]*\bSUIT|BRAWL)\)/i.test(x[1])).map(([i,n])=>[i,c(n),c(own.get(i)||'')].join(',')).join('\r\n')));if(m)$('idm').textContent=m},
  backup:()=>{$('dlg').close();backup()},newui:b=>newUi([b.dataset.n]),newfile:()=>$('nbi').click(),newgo:()=>newGo(),
  unhide:async()=>{const ids=new Set([...document.querySelectorAll('[data-back]:checked')].map(x=>x.dataset.back));if(!ids.size)return void($('terr').textContent='Tick someone first.');await unhide(ids);await tidyUi();$('terr').textContent=`${ids.size} put back.`},
