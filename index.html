@@ -3442,7 +3442,7 @@ ${packChoices()}
 <p><b>Make it an app:</b> in Chrome or Edge, choose <b>Install</b> from the address bar or menu. On an iPhone, use Share, then <b>Add to Home Screen</b>.</p>
 <p><b>Need help?</b> Message <b>mykelovve</b> on Discord.</p>
 <p><b>Using another computer or your phone?</b> Each device keeps its own work. Further down, save a library backup, send that file to the other device, and load it there with <b>Add wrestlers</b>. Gallery pictures do not move with it.</p>
-<div class="row"><button type="button" data-fresh="1">Start fresh</button>${hasPreviousRoster()?'<button type="button" data-back="1">Bring back my last roster</button>':''}</div><p class="soft">Gives you an empty roster, for example to add your whole list instead of one wrestler. Nothing is deleted.</p>`;
+${window.claude?'':`<div class="row"><button type="button" data-fresh="1">Start fresh</button>${hasPreviousRoster()?'<button type="button" data-back="1">Bring back my last roster</button>':''}</div><p class="soft">Gives you an empty roster, for example to add your whole list instead of one wrestler. Nothing is deleted.</p>`}`;
 // A small picture gallery for each wrestler, kept in this browser only.
 let galDb;const galStore=mode=>(galDb||=new Promise((ok,no)=>{const q=indexedDB.open('gallery',1);q.onupgradeneeded=()=>q.result.createObjectStore('g');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})).then(d=>d.transaction('g',mode).objectStore('g'));
 const galReq=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}),galKey=()=>String(cur.name).toUpperCase().trim();
