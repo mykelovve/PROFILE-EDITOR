@@ -5,3 +5,5 @@ wrangler.jsonc
 .assetsignore
 HANDOFF.md
 README.md
+serve.ps1
+Start Profile Editor.bat
