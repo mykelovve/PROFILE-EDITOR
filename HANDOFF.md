@@ -18,3 +18,9 @@ Open a wrestler, choose Moves, then Choose moveset JSON. Preview changes by grou
 - Keep existing browser storage and backup compatibility. The tag team update for Jurassic Express (Thoracic Express) remains in the normal move generator.
 
 Work on the `website` branch and pull before changing anything.
+
+## Owner's rule: their changes go to the website
+
+- The owner's ratings, renders and other picture changes must carry over to the website. Visitors choose whether to use them.
+- "Website updates" makes `creator-ratings.json` (ratings plus pictures). The owner uploads it on the `website` branch. Pull `website` first and fast-forward `main` from it before changing anything.
+- No importing UI for ratings: the owner does not want it.
