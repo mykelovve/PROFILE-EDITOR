@@ -8,4 +8,6 @@ Rules to keep when changing it:
 - If a file cannot be read, say so and change nothing.
 - Never guess field names or make up official ratings.
 
-In progress: a "Tribute Mover" button that copies the moves from a Tribute moveset file onto a chosen wrestler. AI sequences are shown when a file has them, but profiles from DISCOVERY have no field for them.
+Latest: "Tribute Mover" (on a wrestler, under Moves) copies the moves in a Tribute moveset file into the profile. The slot map is TMAP in index.html; the grapple order still needs checking in DISCOVERY. AI sequences are shown when a file has them, but profiles from DISCOVERY have no field for them.
+
+Work on the `website` branch and pull before changing anything.
