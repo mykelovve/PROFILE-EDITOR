@@ -1927,7 +1927,9 @@ const GUIDE=`<h2>Start here: step by step</h2><ol>
 <li><b>Fix a mistake</b> with <b>Undo</b>, <b>Redo</b> or <b>Reset</b>.</li>
 <li><b>Save</b> keeps your work in this browser. <b>Download</b> gives you the file to import with DISCOVERY.</li>
 <li><b>Many at once:</b> tick wrestlers on the roster, then use Edit together, Generate, Moves, Paybacks, Save or Download.</li></ol>
-<p><b>Need help?</b> Message <b>mykelovve</b> on Discord.</p>`;
+<p><b>Need help?</b> Message <b>mykelovve</b> on Discord.</p>
+<p><b>Using another computer or your phone?</b> Each device keeps its own work. Further down, save a library backup, send that file to the other device, and load it there with <b>Add wrestlers</b>. Gallery pictures do not move with it.</p>
+<div class="row"><button type="button" data-startover="1">Start over</button></div><p class="soft">Deletes the wrestlers, changes and gallery pictures saved in this browser. Save a backup first if you want to keep them.</p>`;
 (async()=>{for(let t=0;t<16;t++){await new Promise(r=>setTimeout(r,500));if(list.some(p=>!p.sample))return}try{if(!localStorage.getItem('guide')&&!$('dlg').open){localStorage.setItem('guide','1');$('help').click()}}catch{}})();
 // A small picture gallery for each wrestler, kept in this browser only.
 let galDb;const galStore=mode=>(galDb||=new Promise((ok,no)=>{const q=indexedDB.open('gallery',1);q.onupgradeneeded=()=>q.result.createObjectStore('g');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})).then(d=>d.transaction('g',mode).objectStore('g'));
@@ -1947,6 +1949,10 @@ document.addEventListener('change',async e=>{if(e.target.id!=='galf')return;e.st
   try{const g=await galGet(k),room=Math.max(0,12-g.pics.length);g.pics.push(...add.slice(0,room));await galPut(k,g);await galDraw();if(bad||add.length>room)say(bad?`${bad} file${bad>1?'s':''} could not be read as a picture.`:'A gallery holds 12 pictures.')}catch{say('This browser would not keep the pictures.')}},true);
 document.addEventListener('click',async e=>{const t=e.target.closest?.('[data-galbg],[data-galx]');if(!t)return;const k=galKey(),g=await galGet(k);
   if(t.dataset.galx!==undefined){const i=+t.dataset.galx;g.pics.splice(i,1);g.bg=g.bg===i?-1:g.bg>i?g.bg-1:g.bg}else g.bg=+t.dataset.galbg;await galPut(k,g);galDraw()});
+document.addEventListener('click',async e=>{if(!e.target.closest?.('[data-startover]'))return;
+  if(!confirm('Start over? This deletes every wrestler, change and gallery picture saved in this browser. It cannot be undone.'))return;
+  try{for(const{name}of await indexedDB.databases()){const d=await galReq(indexedDB.open(name)),st=[...d.objectStoreNames];if(st.length)await new Promise((ok,no)=>{const t=d.transaction(st,'readwrite');st.forEach(x=>t.objectStore(x).clear());t.oncomplete=ok;t.onerror=no});d.close()}
+    localStorage.clear();sessionStorage.clear();location.reload()}catch{alert('This browser would not clear everything. Clear this site’s data in the browser settings.')}});
 $('help').onclick=()=>dialog(`${GUIDE}<h2>Import a profile with DISCOVERY</h2>${IMPORT}<h2>Copy a Tribute moveset</h2><p>Open a wrestler, choose Moves → Moveset Mover, then select a moveset. Check the proposed changes and apply them together, or download a separate copy. AI sequences can be viewed on their own tab when present.</p><h2>Move or back up your library</h2><p>One file with every wrestler, your edits and your renders. Open it in the offline copy, or here, with Add wrestlers.</p><div class="row"><button data-act="backup">Download a backup</button>${closeB}</div>`);
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');if($('dlg').open&&$('trfile'))return $('trfile').tributeDrop(e.dataTransfer.files);if($('dlg').open&&$('paste')&&e.dataTransfer.files[0])return usePic(e.dataTransfer.files[0]);rosBack=$('dlg').open&&!!$('rosf');$('dlg').close();dropped(e.dataTransfer).then(f=>openFiles(f,f.folder))});
