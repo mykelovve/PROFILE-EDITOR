@@ -1631,7 +1631,8 @@ const HANDOUT=[[/^BRON BREAKKER/,[65322]],[/^BOBBY LASHLEY/,[65323]],[/\bBATISTA
   [/^HOOK\b|^TAZ\b/,[60212]],[/^ABYSS\b/,[57032]],[/\bMARK DAVIS\b/,[60204]],[/\bRODERICK STRONG\b/,[60522],'signatures/in_ring'],
   [/\bBRITT BAKER\b/,[65348]],[/^KENNY OMEGA\b/,[60213],'signatures/in_ring'],[/^UMAGA\b|\bZILLA FATU\b/,[60505]],[/\bPENTA\b|PENTAGON|\bF[EÉ]NIX\b/,[60241]],[/\bCHARLIE HAAS\b/,[65327]],[/\bBIANCA BEL ?AIR\b/,[60223]],
   [/\bOSPREAY\b/,[20095]],[/^VICTORIA\b/,[40662]],[/\bADAM PAGE\b|HANGMAN.*\bPAGE\b/,[60229]],[/\bJBL\b|\bBRADSHAW\b/,[65355]],
-  [/\bMOXLEY\b/,[63421]],[/^CARLITO\b/,[63417]],[/\bPETE DUNNE\b|^BUTCH$/,[54637,55242,55246]],[/\bCORBIN\b/,[60187]],[/^TAY (CONTI|MEL+O)\b/,[60189]],[/\bKENDAL+ GR[AE]Y\b/,[55247]],[/\bTON[IY] STORM\b/,[60178]]];
+  [/\bMOXLEY\b/,[63421]],[/^CARLITO\b/,[63417]],[/\bPETE DUNNE\b|^BUTCH$/,[54637,55242,55246]],[/\bCORBIN\b/,[60187]],[/^TAY (CONTI|MEL+O)\b/,[60189]],[/\bKENDAL+ GR[AE]Y\b/,[55247]],[/\bTON[IY] STORM\b/,[60178]],
+  [/^KANE\b/,[65283]]];
 // Today's versions also get the Fight Forever and Ports Pack moves they really use. They take empty or doubled places first, never the first one.
 function portAdds(p){if(!MV||p.sample||noBulk(p)||!hasMoves(p))return[];const name=String(p.name).toUpperCase(),real=mvReal(p),theirs=new Set(real.map(x=>mvStem(x[1]))),lock=lockIx(p),out=[],can=v=>v&&(hasPack()||!MV.pk.has(v)),asked=new Map();
   for(const[re,ids,k='finishers/in_ring']of HANDOUT)if(re.test(name))asked.set(k,[...(asked.get(k)||[]),...ids]);
