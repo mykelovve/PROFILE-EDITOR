@@ -804,11 +804,12 @@ function logoDraw(){let box=$('logos');if(!box){box=document.createElement('div'
   const same={raw:'wwe',sd:'wwe',leg:'wwe'}[main]||main,more=[...seen].filter(([k])=>k!==same).sort((x,y)=>y[1].t-x[1].t).slice(0,10);
   const say=(n,v)=>v?`${n}, ${v.a===v.b?v.a:v.b>=9999?v.a+' to now':v.a+' to '+v.b}`:n;
   // The WWE mark of the time: the scratch logo from 2002 to 2013, today's logo otherwise.
-  // TNA's logo of the time: iMPACT! up to 2010, Impact Wrestling 2011 to 2014, the hexagon 2015 to 2023, the gold TNA from 2024.
-  const era=y=>y>=2024?'tna':y>=2015?'tna15':y>=2011?'tna11':'tna04';
+  // TNA's logo of the time: iMPACT! up to 2006, TNA Wrestling 2007 to 2010, Impact Wrestling 2011 to 2014, the hexagon 2015 to 2018, today's gold TNA from 2019.
+  const era=y=>y>=2019?'tna':y>=2015?'tna15':y>=2011?'tna11':y>=2007?'tna07':'tna04';
   const tnaArt=()=>{const y=yearOf(cur.name),mine=stints(cur.name).filter(x=>x.n==='TNA'),n={};
     if(y&&(!mine.length||mine.some(x=>x.a<=y&&x.b>=y)))return era(y);
-    if(!y&&/^TNA/.test(brandOf(cur)))return'tna';
+    // Anybody of today keeps today's logo.
+    if(!y&&(/^TNA/.test(brandOf(cur))||!mine.length||mine.some(x=>x.b>=2019)))return'tna';
     for(const x of mine)for(let t=x.a;t<=Math.min(x.b,2026);t++)n[era(t)]=(n[era(t)]||0)+1;
     return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'tna'};
   const art=(k,y)=>k==='tna'?tnaArt():k==='wwe'&&!(y>=2002&&y<2014)?'wwe2':k;
