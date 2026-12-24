@@ -378,9 +378,9 @@ body:has(#home[hidden]) #lights{display:none}
 #cards .ph.bg-lroh,#aside .ph.bg-lroh,#bill .ph.bg-lroh{background:linear-gradient(#0000 55%,#000b),url(lg/roh.png) 50% 10%/92% auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}
 #hero.bg-lroh{background:linear-gradient(90deg,#0000 0 20%,#000000c9 46%,#000000e8),url(lg/roh.png) 4% 22%/min(36%,420px) auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}
 @media(max-width:700px){#hero.bg-lroh{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(lg/roh.png) 50% 24px/min(86%,380px) auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}}
-#cards .ph.bg-ltna,#aside .ph.bg-ltna,#bill .ph.bg-ltna{background:linear-gradient(#0000 55%,#000b),url(lg/tna.png) 50% 10%/92% auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}
-#hero.bg-ltna{background:linear-gradient(90deg,#0000 0 20%,#000000c9 46%,#000000e8),url(lg/tna.png) 4% 22%/min(36%,420px) auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}
-@media(max-width:700px){#hero.bg-ltna{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(lg/tna.png) 50% 24px/min(86%,380px) auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}}
+#cards .ph.bg-ltna,#aside .ph.bg-ltna,#bill .ph.bg-ltna{background:linear-gradient(#0000 55%,#000b),url(lg/tna04.png) 50% 10%/92% auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}
+#hero.bg-ltna{background:linear-gradient(90deg,#0000 0 20%,#000000c9 46%,#000000e8),url(lg/tna04.png) 4% 22%/min(36%,420px) auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}
+@media(max-width:700px){#hero.bg-ltna{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(lg/tna04.png) 50% 24px/min(86%,380px) auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}}
 #cards .ph.bg-lpwg,#aside .ph.bg-lpwg,#bill .ph.bg-lpwg{background:linear-gradient(#0000 55%,#000b),url(lg/pwg.png) 50% 10%/92% auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}
 #hero.bg-lpwg{background:linear-gradient(90deg,#0000 0 20%,#000000c9 46%,#000000e8),url(lg/pwg.png) 4% 22%/min(36%,420px) auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}
 @media(max-width:700px){#hero.bg-lpwg{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(lg/pwg.png) 50% 24px/min(86%,380px) auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}}
@@ -804,7 +804,14 @@ function logoDraw(){let box=$('logos');if(!box){box=document.createElement('div'
   const same={raw:'wwe',sd:'wwe',leg:'wwe'}[main]||main,more=[...seen].filter(([k])=>k!==same).sort((x,y)=>y[1].t-x[1].t).slice(0,10);
   const say=(n,v)=>v?`${n}, ${v.a===v.b?v.a:v.b>=9999?v.a+' to now':v.a+' to '+v.b}`:n;
   // The WWE mark of the time: the scratch logo from 2002 to 2013, today's logo otherwise.
-  const art=(k,y)=>k==='wwe'&&!(y>=2002&&y<2014)?'wwe2':k;
+  // TNA's logo of the time: iMPACT! up to 2010, Impact Wrestling 2011 to 2014, the hexagon 2015 to 2023, the gold TNA from 2024.
+  const era=y=>y>=2024?'tna':y>=2015?'tna15':y>=2011?'tna11':'tna04';
+  const tnaArt=()=>{const y=yearOf(cur.name),mine=stints(cur.name).filter(x=>x.n==='TNA'),n={};
+    if(y&&(!mine.length||mine.some(x=>x.a<=y&&x.b>=y)))return era(y);
+    if(!y&&/^TNA/.test(brandOf(cur)))return'tna';
+    for(const x of mine)for(let t=x.a;t<=Math.min(x.b,2026);t++)n[era(t)]=(n[era(t)]||0)+1;
+    return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'tna'};
+  const art=(k,y)=>k==='tna'?tnaArt():k==='wwe'&&!(y>=2002&&y<2014)?'wwe2':k;
   box.innerHTML=(main?`<img class="main" src="lg/${art(main,yearOf(cur.name))}.png" alt="${esc(LGNAME[main]||main)}" title="${esc(say(LGNAME[main]||seen.get(main)?.n||main,seen.get(main)))}">`:'')+(more.length?`<div class="more">${more.map(([k,v])=>`<img src="lg/${art(k,v.a>=2002&&v.b<2014?v.a:0)}.png" alt="${esc(v.n)}" title="${esc(say(v.n,v))}">`).join('')}</div>`:'')}
 const stageOf=p=>{if(INDIELEG.has(whoKey(p.name))&&!p.brand)return'lindy';const b=p.id?brandOf(p):newBrand(p.name);return /^SmackDown/.test(b)?'sd':b==='Raw'?'raw':/^NXT/.test(b)?'nxt':b==='Legend'?(h=>h==='wwe'?'leg':HOME[h]||'gold')(legHome(p)):/^Stardom/.test(b)||/Stardom/.test(b)&&$('brandshow')?.value==='Stardom'?'star':''},bgOn=(p,x)=>{const k=x&&stageOf(p);return k?' bg-'+k:''};
 const goldBack=(p,x)=>x&&!(x.web&&WEB.AEW?.includes(x.r))&&/^AEW/.test(p.id?brandOf(p):newBrand(p.name))?' gold':'';
@@ -2031,7 +2038,7 @@ function withStardom(rows){
   return out;
 }
 function sdStarter(d){
-  const name=d.name.toUpperCase(),x=sugg(name)||sdPreset(d),f=[1,d.cm,d.lb,classOf(d.lb,true)];
+  const name=d.name.toUpperCase(),x=sugg(name)||sdPreset(d),f=[d.man?0:1,d.cm,d.lb,classOf(d.lb,!d.man)];
   f[10]=[25,25,25,25];f[11]=Array(6).fill(0);
   const ai=aiFor({name},x.preset?d.style:'real',{at:x.a,db:x});
   f[14]=ORD.ai.ids.map(k=>ai[k]??50);f[15]=[name,name,''];
@@ -3271,10 +3278,12 @@ $('mvb').onclick=()=>mvUi(picked());
 // One person, one name: the old long name is never shown.
 const ONENAME={'ASH BY ELEGANCE':'ASH'},oneName=n=>ONENAME[String(n).toUpperCase()]||n;
 let starterRows;
+// Wrestlers asked for who are not in the game table: their ratings come from roster.js.
+const EXTRAS=[{name:'Ryohei Oiwa',cm:180,lb:200,man:true}];
 async function starterRoster(){
   if(!starterRows)starterRows=Promise.all([part('ids.js'),loadDb().catch(()=>null)]).then(([{T}])=>{
     const rows=T.map(([,name,hex,info])=>[0,oneName(name),hex,info]),seen=new Set(rows.map(r=>nk(r[1])));
-    for(const d of stardomProfiles)if(!seen.has(nk(d.name)))rows.push(sdStarter(d));
+    for(const d of[...stardomProfiles,...EXTRAS])if(!seen.has(nk(d.name)))rows.push(sdStarter(d));
     return rows;
   }).catch(()=>{starterRows=null;return []});
   return starterRows;
