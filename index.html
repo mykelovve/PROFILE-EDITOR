@@ -1625,11 +1625,12 @@ function fixBar(){const b=$('fixbar');if(!lib||MINE['*fix41']||!musMemo.size&&MU
 // Moves the owner handed out by name. Every version of that person gets them.
 const HANDOUT=[[/^BRON BREAKKER/,[65322]],[/^BOBBY LASHLEY/,[65323]],[/\bBATISTA\b/,[65364]],[/\bNICK WAYNE\b/,[60521]],[/\bEVIL UNO\b/,[65361],'finishers/tag_team_mixed_tag'],[/^MJF\b|MAXWELL JACOB/,[65484,60185]],
   [/^BROCK LESNAR/,[65448,65392,65302,65301]],[/\bGOLDBERG\b|\bGILBERG\b/,[50826]],[/\bMARINA SHAFIR\b/,[60221,60225]],[/\bJERICHO\b/,[60201],'signatures/in_ring'],[/\bQUEEN AMINATA\b/,[60209,60218]],[/^ADAM COLE\b/,[60207]],
-  [/^HOOK\b/,[65300,65326]],[/^RANDY ORTON\b/,[65333]],[/\bUNDERTAKER\b/,[58110,65483]],[/^KENNY OMEGA\b/,[60168,60228]],[/^RICOCHET\b/,[64175,65455]],[/^TEST\b|^ANDREW TEST\b/,[65279]],[/^TEST\b|^ANDREW TEST\b/,[65357]],[/\bO.?HAIRE\b/,[60219]],[/^ANTHONY BOWENS\b/,[65514]],
+  [/^HOOK\b/,[65300,65326]],[/^RANDY ORTON\b(?!.*['’]0[0-6])/,[65333]],[/\bUNDERTAKER\b/,[58110,65483]],[/^KENNY OMEGA\b/,[60168,60228]],[/^RICOCHET\b(?!.*PWG)/,[64175,65455]],[/^TEST\b|^ANDREW TEST\b/,[65279]],[/^TEST\b|^ANDREW TEST\b/,[65357]],[/\bO.?HAIRE\b/,[60219]],[/^ANTHONY BOWENS\b/,[65514]],
   [/^RUSH\b/,[60086]],[/\bMARINA SHAFIR\b/,[65449],'signatures/in_ring'],[/\bJERICHO\b/,[65336]],[/\bSAMI ZAYN\b/,[60507]],[/\bKOFI KINGSTON\b/,[65330]],[/\bALEXA BLISS\b/,[60222]],[/\bPENTA\b|PENTAGON/,[57046]],[/\bSHAWN MICHAELS\b/,[65345]],[/\bTRIPLE H\b|HUNTER HEARST/,[63112]],
   [/^EDGE\b(?!.*['’]2)/,[42578]],[/^RANDY ORTON\b/,[65471]],[/\bJBL\b|\bBRADSHAW\b/,[65447]],[/\bMARINA SHAFIR\b/,[58070]],[/\bMARINA SHAFIR\b/,[58070,58534],'signatures/in_ring'],[/\bUNDERTAKER\b/,[65473]],
   [/^HOOK\b|^TAZ\b/,[60212]],[/^ABYSS\b/,[57032]],[/\bMARK DAVIS\b/,[60204]],[/\bRODERICK STRONG\b/,[60522],'signatures/in_ring'],
-  [/\bBRITT BAKER\b/,[65348]],[/^KENNY OMEGA\b/,[60213],'signatures/in_ring'],[/^UMAGA\b|\bZILLA FATU\b/,[60505]],[/\bPENTA\b|PENTAGON|\bF[EÉ]NIX\b/,[60241]],[/\bCHARLIE HAAS\b/,[65327]]];
+  [/\bBRITT BAKER\b/,[65348]],[/^KENNY OMEGA\b/,[60213],'signatures/in_ring'],[/^UMAGA\b|\bZILLA FATU\b/,[60505]],[/\bPENTA\b|PENTAGON|\bF[EÉ]NIX\b/,[60241]],[/\bCHARLIE HAAS\b/,[65327]],[/\bBIANCA BEL ?AIR\b/,[60223]],
+  [/\bOSPREAY\b/,[20095]],[/^VICTORIA\b/,[40662]],[/\bADAM PAGE\b|HANGMAN.*\bPAGE\b/,[60229]],[/\bJBL\b|\bBRADSHAW\b/,[65355]]];
 // Today's versions also get the Fight Forever and Ports Pack moves they really use. They take empty or doubled places first, never the first one.
 function portAdds(p){if(!MV||p.sample||noBulk(p)||!hasMoves(p))return[];const name=String(p.name).toUpperCase(),real=mvReal(p),theirs=new Set(real.map(x=>mvStem(x[1]))),lock=lockIx(p),out=[],can=v=>v&&(hasPack()||!MV.pk.has(v)),asked=new Map();
   for(const[re,ids,k='finishers/in_ring']of HANDOUT)if(re.test(name))asked.set(k,[...(asked.get(k)||[]),...ids]);
