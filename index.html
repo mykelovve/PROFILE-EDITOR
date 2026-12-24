@@ -182,10 +182,10 @@ header h1{visibility:hidden}
 #cards .ph.bg-gold,#aside .ph.bg-gold,#bill .ph.bg-gold{background:radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%)}
 #hero.bg-sd{background:linear-gradient(90deg,#0000 0 20%,#000000c9 46%,#000000e8),url(bg-sd.webp) 0 30%/cover #071033}
 #hero.bg-raw{background:linear-gradient(90deg,#0000 0 20%,#000000c9 46%,#000000e8),url(bg-raw.webp) 0 30%/cover #3a0508}
-#hero.bg-nxt{background:linear-gradient(90deg,#0000 0 20%,#000000c9 46%,#000000e8),url(bg-nxt.webp) 0 50%/cover #000}
+#hero.bg-nxt{background:linear-gradient(90deg,#0000 0 34%,#101012 62%),url(lead-nxt.webp) -100px 20px/620px auto no-repeat #101012}
 #hero.bg-leg{background:linear-gradient(90deg,#0000 0 20%,#000000c9 46%,#000000e8),url(bg-leg.webp) 3% 40%/auto min(78%,460px) no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}
 #hero.bg-gold{background:linear-gradient(90deg,#0000 0 20%,#000000c9 46%,#000000e8),radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}
-@media(max-width:899px){#hero.bg-sd{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(bg-sd.webp) 50% 0/100% auto no-repeat #071033}#hero.bg-raw{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(bg-raw.webp) 50% 0/100% auto no-repeat #3a0508}#hero.bg-nxt{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(bg-nxt.webp) 50% 0/auto min(60vh,460px) no-repeat #000}#hero.bg-leg{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(bg-leg.webp) 50% 24px/min(86%,380px) auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}#hero.bg-gold{background:radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}}
+@media(max-width:899px){#hero.bg-sd{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(bg-sd.webp) 50% 0/100% auto no-repeat #071033}#hero.bg-raw{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(bg-raw.webp) 50% 0/100% auto no-repeat #3a0508}#hero.bg-nxt{background:linear-gradient(#0000 0 150px,#000000cc min(40vh,300px)),url(lead-nxt.webp) 50% 0/100% auto no-repeat #101012}#hero.bg-leg{background:linear-gradient(#0000 0 190px,#000000e6 min(56vh,430px)),url(bg-leg.webp) 50% 24px/min(86%,380px) auto no-repeat,radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}#hero.bg-gold{background:radial-gradient(circle at 50% 32%,#6b5418,#241c09 45%,#0b0a08 75%) #0b0a08}}
 header h1{display:none}#top{flex:1;min-width:0;max-width:460px;margin-right:auto;position:relative}#top input{width:100%;box-sizing:border-box;min-height:40px}
 #tr{position:absolute;top:calc(100% + 6px);left:0;width:min(420px,92vw);z-index:40;background:#1b1b20;border:1px solid #3a3a44;border-radius:12px;box-shadow:0 12px 30px #000c;max-height:60vh;overflow:auto}
 #tr button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:0;background:none;min-height:44px;padding:8px 14px}
@@ -1774,7 +1774,7 @@ function updatesUi(){
 async function connect(){const c=window.claude,use=n=>c?.use?Promise.resolve().then(()=>c.use(n)).catch(()=>null):Promise.resolve(null);
   use('downloads').then(d=>dl=d);use('sample').then(async f=>{ask=f;web=!!(await f?.limits())?.webSearch}).catch(()=>{});const slow=setTimeout(()=>say('Still connecting to your library…'),9000);
   try{const[db,user,as]=await Promise.all([use('db'),use('user'),use('assets')]);assets=as;const id=await user?.id?.(),no=await user?.can?.('data.write');db0=db;
-    if(db?.doc)try{sharedDoc=db.doc('shared/renders');try{db.doc('shared/status').onSnapshot(s=>{LIVE=s.exists?s.data():null;upd()},()=>{})}catch{}admin=!!await user?.canEdit?.();try{tdDoc=db.doc('shared/today');tdDoc.onSnapshot(s=>{if(s.exists)try{tdSet(JSON.parse(s.data().json))}catch{}},()=>{})}catch{}const s=await sharedDoc.get();if(s.exists)SHARED=JSON.parse(s.data().json)}catch{}
+    if(db?.doc)try{sharedDoc=db.doc('shared/renders');try{db.doc('shared/status').onSnapshot(s=>{LIVE=s.exists?s.data():null;upd()},()=>{})}catch{}admin=!!await user?.canEdit?.();if(admin)for(const b of document.querySelectorAll('[data-act=ratingpacks]'))b.textContent='Update website';try{tdDoc=db.doc('shared/today');tdDoc.onSnapshot(s=>{if(s.exists)try{tdSet(JSON.parse(s.data().json))}catch{}},()=>{})}catch{}const s=await sharedDoc.get();if(s.exists)SHARED=JSON.parse(s.data().json)}catch{}
     const col=db&&id&&no!==false?db.collection('data/users/'+id):null;lib=col||await localLib();
     const one=async n=>{const s=await lib.doc(n).get();return s.exists?s.data().json:null},o=await one('_order'),pc=await one('_pics'),py=await one('_pay');
     try{const j=await one('_mine');if(j)MINE=JSON.parse(j);await restorePortraits()}catch{}try{const j=await one('_music');if(j){MUS=await idsIn(j);musIndex();teamsIn()}}catch{}try{const j=await one('_gfx');if(j){GFX=await idsIn(j);gfxIndex()}}catch{}
@@ -2497,6 +2497,7 @@ function presetFiles(){
     '<p class="soft">This saves your changed ratings and pictures, plus any wrestlers you ticked, into one file. Upload that file on GitHub and commit it. Visitors then decide whether to use it. Only an account with access to the project can upload.</p>'+
     '<div class="row"><button class="go" id="creatorFile">1. Make the file</button><a class="btn" id="creatorUpload" target="_blank" rel="noopener noreferrer" href="https://github.com/mykelovve/PROFILE-EDITOR/upload/website">2. Upload on GitHub ↗</a></div><p id="ownerStatus" role="status"></p></details>'+
     '<div class="row">'+closeB+'</div>');
+  if(admin){const d=$('packPublish');d.open=true;d.parentNode.insertBefore(d,d.parentNode.querySelector('h3'))}
   const state=$('creatorState'),use=$('creatorUse'),make=$('creatorFile'),owner=$('ownerStatus');
   publishedPacks(true).then(pack=>{
     if($('creatorState')!==state)return;
