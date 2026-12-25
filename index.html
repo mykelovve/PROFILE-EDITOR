@@ -5408,7 +5408,8 @@ const helpKey=()=>{const row=(k,t)=>`<li><span class="k">${k}</span><span>${t}</
   return`<h2>What the colours and badges mean</h2><ul class="key">
 ${row('<i class="ffg chip">Gold</i>','An AEW Fight Forever move. It only works in a game with the mod.')}
 ${row('<i class="mdg chip">Red</i>','Any other modded move: the Ports Pack, or one that isn’t in the move list. It only works in a game with that mod.')}
-${row('<i class="chip" style="outline:1px solid var(--hot)">Outline</i>','A red outline around a move means it was changed here: picked by hand, or brought in from another move set or your own file.')}
+${MV?.nw.size?row('<i class="npg chip">Baby blue</i>','A newly ported move from your own move data. It only works in a game with the mod. In a move slot, the Newly ported moves button lists them all.'):''}
+ ${row('<i class="chip" style="outline:1px solid var(--hot)">Outline</i>','A red outline around a move means it was changed here: picked by hand, or brought in from another move set or your own file.')}
 ${row('<i class="cup">+2</i> <strong class="cg">87</strong>','A champion. The overall turns gold while they hold a title, with +1, or +2 once the reign passes 200 days. Your download carries it, never past 94, and it comes off when they lose the title.')}
 ${row('<u class="mev"><s class="on M">M</s><s class="on E">E</s><s class="on V">V</s></u>','What a profile has: M move set, E entrance, V victory. A grey letter is missing.')}
 ${row('<i class="gid ing">In your game</i>','Already in your game. The ID above the name is their number there.')}
