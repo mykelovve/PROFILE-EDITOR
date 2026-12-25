@@ -1902,7 +1902,7 @@ function famKey(n){let k=famMemo.get(n);if(k===undefined){const raw=String(n);if
   if(!/\d|\(|\b(retro|old|masked)\b/i.test(raw)){const l=linkTo(raw);if(l.k!==linkBase(raw)){const c=canon(l.name);k=sameMemo.get(c)||c}}}famMemo.set(n,k)}return k}
 // The card says who they are today. Their file, its name and its ID stay as they are.
 // Name changes that show even over a name the file was given.
-const RENAMED={'WENDY CHOO':'Karen Q'};
+const RENAMED={'WENDY CHOO':'Karen Q','TRENT BARRETA':'Trent Beretta','TRENT BARRETTA':'Trent Beretta'};
 const todayName=p=>{const r=!p.sample&&RENAMED[String(p.name).toUpperCase()];if(r)return p.name===p.name.toUpperCase()?r.toUpperCase():r;if(p.sample||p.named||yearOf(p.name)||/\(|\b(retro|masked|old|original)\b/i.test(p.name))return p.name;const t=linkTo(p.name);if(t.k===linkBase(p.name)||nk(t.name)===nk(p.name))return p.name;return p.name===p.name.toUpperCase()?t.name.toUpperCase():t.name};
 const yearsLine=p=>{const v=$('brandshow').value;if(!/^(PWG|NOAH|EVOLVE|ECW)$/.test(v))return'';const t=stints(p.name).filter(x=>x.n===v).map(x=>x.a===x.b?x.a:x.a+'–'+(x.b>=9999?'now':x.b));return t.length?`<em class="was">${v} ${t.join(', ')}</em>`:''};
 // The name each one used in PWG. Only the PWG tab shows these.
