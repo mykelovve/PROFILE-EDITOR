@@ -23,7 +23,7 @@ const NEVER=RegExp('^('+process.env.SKIP+")(\\s*['(].*)?$",'i');
   const E=c=>p.evaluate(x=>window._E(x),c);
   let ready=false;for(let i=0;i<400&&!ready;i++){await p.waitForTimeout(3000);ready=await E("typeof LIBDONE!=='undefined'&&LIBDONE").catch(()=>false)}
   if(!ready)throw Error('The library did not finish loading.');
-  const rows=await E("(async()=>{await people;await loadDb();const out=new Map();for(const p of [...list].sort((a,b)=>(b.at||0)-(a.at||0))){if(p.sample||shunned(p.name))continue;const k=nk(p.name);if(!(dbKeys.has(k)||sdIndex.has(k)))continue;const a=atNow(p);if(!validRatings(a))continue;const r=ratingKey(p.name)+'|';if(!out.has(r))out.set(r,{name:p.name.slice(0,140),era:'',attributes:a.slice()})}return [...out.values()]})()");
+  const rows=await E("(async()=>{await people;await loadDb();const out=new Map();for(const p of [...list].sort((a,b)=>(b.at||0)-(a.at||0))){if(p.sample||shunned(p.name))continue;for(const name of[p.name,p.was,p.also]){if(!name)continue;const k=nk(name);if(!(dbKeys.has(k)||sdIndex.has(k)))continue;const a=atNow(p);if(!validRatings(a))continue;const r=ratingKey(name)+'|';if(!out.has(r))out.set(r,{name:name.slice(0,140),era:'',attributes:a.slice()})}}return [...out.values()]})()");
   await b.close();
   const keep=rows.filter(r=>!NEVER.test(r.name)).sort((a,b)=>a.name.localeCompare(b.name));
   if(!keep.length)throw Error('No ratings to write.');
