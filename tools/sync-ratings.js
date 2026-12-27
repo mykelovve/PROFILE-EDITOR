@@ -1,6 +1,6 @@
 // Writes creator-ratings.json from the owner's saved library, so the website suggests the same numbers the owner sees.
 // Usage: SKIP=… node tools/sync-ratings.js <folder>   The folder holds the library records as text files, one JSON object per line: {"id":…,"data":…}.
-// Only names already in the site's own database go in, with their 24 attributes. No files, IDs, pictures or other names.
+// Only names already in the site's own database go in, with their 24 attributes and AI tendencies. No files, IDs, pictures or other names.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..'),dir=process.argv[2];if(!dir)throw Error('Give the folder of library records.');
 // Names the owner keeps off the site, given at run time so the list is never stored here: SKIP='name|other name'.
@@ -23,7 +23,7 @@ const NEVER=RegExp('^('+process.env.SKIP+")(\\s*['(].*)?$",'i');
   const E=c=>p.evaluate(x=>window._E(x),c);
   let ready=false;for(let i=0;i<400&&!ready;i++){await p.waitForTimeout(3000);ready=await E("typeof LIBDONE!=='undefined'&&LIBDONE").catch(()=>false)}
   if(!ready)throw Error('The library did not finish loading.');
-  const rows=await E("(async()=>{await people;await loadDb();const out=new Map();for(const p of [...list].sort((a,b)=>(b.at||0)-(a.at||0))){if(p.sample||shunned(p.name))continue;for(const name of[p.name,p.was,p.also]){if(!name)continue;const k=nk(name);if(!(dbKeys.has(k)||sdIndex.has(k)))continue;const a=atNow(p);if(!validRatings(a))continue;const r=ratingKey(name)+'|';if(!out.has(r))out.set(r,{name:name.slice(0,140),era:'',attributes:a.slice()})}}return [...out.values()]})()");
+  const rows=await E("(async()=>{await people;await loadDb();const out=new Map();for(const p of [...list].sort((a,b)=>(b.at||0)-(a.at||0))){if(p.sample||shunned(p.name))continue;for(const name of[p.name,p.was,p.also]){if(!name)continue;const k=nk(name);if(!(dbKeys.has(k)||sdIndex.has(k)))continue;const a=atNow(p);if(!validRatings(a))continue;const r=ratingKey(name)+'|';if(!out.has(r)){const t=p.noai?null:aiNow(p),ai=t&&AI.map((d,i)=>d.id.includes('slot')?null:t[i]??null);out.set(r,{name:name.slice(0,140),era:'',attributes:a.slice(),...(ai&&ai.some(n=>n!==null)?{ai}:{})})}}}return [...out.values()]})()");
   await b.close();
   const keep=rows.filter(r=>!NEVER.test(r.name)).sort((a,b)=>a.name.localeCompare(b.name));
   if(!keep.length)throw Error('No ratings to write.');
@@ -31,7 +31,7 @@ const NEVER=RegExp('^('+process.env.SKIP+")(\\s*['(].*)?$",'i');
   // Far fewer than last time means the library was not read whole: change nothing.
   if(old&&keep.length<old.rows.length*0.8)throw Error('Only '+keep.length+' of '+old.rows.length+' ratings were found, so the file was left alone.');
   if(old&&JSON.stringify(old.rows)===JSON.stringify(keep))return console.log('unchanged',keep.length);
-  const was=new Map((old?.rows||[]).map(r=>[r.name,r.attributes.join()]));
+  const sig=r=>r.attributes.join()+'|'+(r.ai||[]).join(),was=new Map((old?.rows||[]).map(r=>[r.name,sig(r)]));
   fs.writeFileSync(file,JSON.stringify({format:'profile-editor-attributes-v1',updates:[{label:'mykelovve’s ratings',date:new Date().toISOString().slice(0,10),rows:keep}]})+'\n');
-  console.log('written',keep.length,'changed or new',keep.filter(r=>was.get(r.name)!==r.attributes.join()).length,'bytes',fs.statSync(file).size);
+  console.log('written',keep.length,'changed or new',keep.filter(r=>was.get(r.name)!==sig(r)).length,'bytes',fs.statSync(file).size);
 })();
