@@ -1937,9 +1937,20 @@ async function gfxBuiltin(){try{const x=(await part('gfx.js')).G;if(!Array.isArr
 function gfxIndex(){if(!GFX.t.some(r=>/^general purpose/i.test(r[0])))GFX.t.push(...GPR);gfxBy=new Map();gfxTr=new Map(Object.entries(GFX.n).map(([i,n])=>[+i,n]));gfxG=new Set(GFX.g);for(const r of GFX.t){gfxTr.set(r[1],r[0]);for(const k of new Set([gBase(r[0]),gBase(noNick(r[0])),nk(r[0]),...(/ (AND|&) /i.test(r[0])?r[0].split(/ (?:AND|&) /i).map(gBase):[])]))if(k.length>1){if(!gfxBy.has(k))gfxBy.set(k,[]);gfxBy.get(k).push(r)}}for(const p of list)p._gf=null}
 const gWords=n=>' '+String(n).toUpperCase().replace(/\(.*?\)/g,m=>' '+m.slice(1,-1)+' ').replace(/[^A-Z0-9]+/g,' ').trim()+' ';
 function teamSets(n){const w=gWords(n.replace(/^the /i,'')),hit=gfxBy.get(gBase(n))||gfxBy.get(gBase(n.replace(/^the /i,'')))||[];return[...new Set([...hit,...(w.trim().length>=5?GFX.t.filter(r=>gWords(r[0]).includes(w)):[])])]}
-function gfxFor(p){if(!GFX.t.length)return[];if(p._gf&&p._gf[0]===p.name)return p._gf[1];const y=eraOf(p),want=tagOf(p.name),br=brandOf(p),seen=new Set(),out=[],add=(r,tm)=>{if(seen.has(r[1]))return;seen.add(r[1]);const ry=musYear(r[0]),tg=tagOf(r[0]);if(y&&ry&&Math.abs(ry-y)>6)return;let v=tm?40:100;if(y)v-=ry?Math.min(40,Math.abs(ry-y)*6):12;else if(ry)v+=ry>=2025?8:ry>=2022?0:-20;else v+=6;if(nk(r[0])===nk(p.name))v+=16;if(/\bold\b|retro/i.test(r[0]))v-=y&&y<2015?0:14;if(/replace later/i.test(r[0]))v-=8;if(tg)v+=tg===want||tg===br?10:want?-14:-8;v+=r.slice(1).filter(Boolean).length*2;out.push({r,s:v,tm:tm||''})};
-  const ks=new Set([...musNames(p).map(gBase),gBase(noNick(p.name)),canon(p.name)]),as_=GFXAS[nk(p.name)];if(as_)ks.add(gBase(as_));for(const k of ks)for(const r of gfxBy.get(k)||[])add(r);if(!mgrOnly(p)){const me=gWords(noNick(p.name));if(me.trim().length>=5)for(const r of GFX.t)if(gWords(r[0]).includes(me))add(r)}if(!out.length&&!mgrOnly(p))for(const r of GFX.t)if(nearName(r[0],p.name))add(r);if(!mgrOnly(p))for(const[n,now]of teamsOf(p))if(now)for(const r of teamSets(n))add(r,n);if(!out.length&&!mgrOnly(p))for(const[n]of teamsOf(p))for(const r of teamSets(n)){const had=out.length;add(r,n);if(out.length>had)out[had].s=Math.min(out[had].s,39)}if(GFX.w)for(const i of gidOf(p)){const r=GFX.w[i];if(!r||!r[1]||/^general purpose|generic|^use /i.test(r[0]))continue;const theirs=ks.has(gBase(r[0]))||canon(r[0])===canon(p.name),had=out.find(x=>x.r[1]===r[1]);if(had){if(theirs)had.s+=60}else if(theirs||!out.length)out.push({r,s:theirs?160:40,tm:''})}
-  out.sort((a,b)=>!!a.tm-!!b.tm||b.s-a.s||b.r[1]-a.r[1]);p._gf=[p.name,out];return out}
+function gfxFor(p){if(!GFX.t.length)return[];const teams=teamsOf(p),key=JSON.stringify([p.name,teams,eraOf(p),brandOf(p),mgrOnly(p)]);if(p._gf&&p._gf[0]===key)return p._gf[1];const y=eraOf(p),want=tagOf(p.name),br=brandOf(p),seen=new Set(),out=[],add=(r,tm)=>{if(seen.has(r[1]))return;const ry=musYear(r[0]),tg=tagOf(r[0]);if(y&&ry&&Math.abs(ry-y)>6)return;seen.add(r[1]);let v=tm?40:100;if(y)v-=ry?Math.min(40,Math.abs(ry-y)*6):12;else if(ry)v+=ry>=2025?8:ry>=2022?0:-20;else v+=6;if(nk(r[0])===nk(p.name))v+=16;if(/\bold\b|retro/i.test(r[0]))v-=y&&y<2015?0:14;if(/replace later/i.test(r[0]))v-=8;if(tg)v+=tg===want||tg===br?10:want?-14:-8;v+=r.slice(1).filter(Boolean).length*2;out.push({r,s:v,tm:tm||''})};
+  const ks=new Set([...musNames(p).map(gBase),gBase(noNick(p.name)),canon(p.name)]),as_=GFXAS[nk(p.name)];if(as_==='R-Truth')ks.add(gBase(as_));
+  ks.delete('');
+  for(const k of ks)for(const r of gfxBy.get(k)||[]){
+    if(!/ (AND|&) /i.test(r[0])||ks.has(gBase(r[0])))add(r);
+  }
+  if(!mgrOnly(p)){
+    for(const [n,now] of teams)if(now)for(const r of teamSets(n))add(r,n);
+    if(!out.length&&as_&&as_!=='R-Truth')for(const r of teamSets(as_))add(r,as_);
+    if(!out.length)for(const [n] of teams)for(const r of teamSets(n)){
+      const had=out.length;add(r,n);if(out.length>had)out[had].s=Math.min(out[had].s,39);
+    }
+  }
+  out.sort((a,b)=>!!a.tm-!!b.tm||b.s-a.s||b.r[1]-a.r[1]);p._gf=[key,out];return out}
 const gfxNow=p=>{const i=gfxAt(p)[0];return i<0?null:p.edits.get(i)??p.leaves[i].v},gfxNo=v=>!v||v===65535||v>=4294967295;
 function gfxState(p){const v=gfxNow(p);if(v===null)return'';if(gfxNo(v))return'none';if(gfxFor(p).some(x=>x.r[1]===v))return'ok';const n=gfxTr.get(v);if(gfxG.has(v)||n&&/generic|champion|\bscratch\b|^general purpose|arena movie|^(smackdown|raw|nxt|aew dynamite|aew collision)\b|^new era$/i.test(n))return'generic';if(!n)return'gone';const k=gBase(n);if(teamsOf(p).some(t=>gBase(t[0])===k))return'ok';return[k,'the'+k].some(x=>byKey().has(x)||SKEY[x]!=null)?'other':'set'}
 const gfxName=v=>gfxNo(v)?'none':gfxTr.get(v)?`${gfxTr.get(v)} (${v})`:gfxG.has(v)?`a stock one (${v})`:`not in your list (${v})`;
